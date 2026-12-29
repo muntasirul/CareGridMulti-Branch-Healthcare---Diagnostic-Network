@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CareGridLogo } from '@/components/brand-mark';
 import { HomeClinicalSearch } from '@/components/home-clinical-search';
+import { API_DOCS_URL } from '@/lib/api';
 
 const CAMPUSES = [
   {
@@ -64,7 +65,7 @@ export default function HomePage() {
               Live Queue Boards
             </Link>
             <a
-              href="http://localhost:4000/api/docs"
+              href={API_DOCS_URL}
               target="_blank"
               rel="noreferrer"
               className="hover:text-clinical-600 transition-colors"
@@ -367,7 +368,7 @@ export default function HomePage() {
               </li>
               <li>
                 <a
-                  href="http://localhost:4000/api/docs"
+                  href={API_DOCS_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-white hover:underline"

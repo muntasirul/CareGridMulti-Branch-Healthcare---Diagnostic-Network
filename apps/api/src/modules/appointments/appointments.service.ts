@@ -21,6 +21,7 @@ import {
   BookAppointmentDto,
   CancelAppointmentDto,
   RescheduleAppointmentDto,
+  SaveClinicalNotesDto,
 } from './dto/appointment.dto';
 
 function makeCode(prefix: string): string {
@@ -494,6 +495,80 @@ export class AppointmentsService {
       });
 
       return fresh;
+    });
+  }
+
+  async saveClinicalNotes(
+    id: string,
+    dto: SaveClinicalNotesDto,
+    actor: AuthenticatedUser,
+    correlationId?: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.appointment.findUnique({
+        where: { id },
+        include: {
+          patient: true,
+          doctor: { include: { user: { select: { fullName: true } } } },
+        },
+      });
+      if (!existing) throw new NotFoundException('Appointment not found.');
+      if (
+        actor.role === UserRole.DOCTOR &&
+        existing.doctorId !== actor.doctorProfileId
+      ) {
+        throw new ForbiddenException(
+          'Doctors may only record clinical notes for their own consultations.',
+        );
+      }
+
+      const formattedNote = dto.followUpDate
+        ? `${dto.clinicalSummary.trim()}\n[Recommended Follow-Up: ${dto.followUpDate.slice(0, 10)}]`
+        : dto.clinicalSummary.trim();
+
+      const updated = await tx.appointment.update({
+        where: { id },
+        data: {
+          notes: formattedNote,
+          version: { increment: 1 },
+        },
+        include: {
+          patient: { select: { id: true, mrn: true, fullName: true } },
+          doctor: { include: { user: { select: { fullName: true } } } },
+          branch: { select: { id: true, code: true, name: true } },
+        },
+      });
+
+      await tx.notificationOutbox.create({
+        data: {
+          recipientUserId: existing.patient.userId,
+          patientId: existing.patientId,
+          branchId: existing.branchId,
+          channel: NotificationChannel.IN_APP,
+          eventType: 'CONSULTATION_SUMMARY_READY',
+          title: `Consultation & Follow-Up Summary — ${existing.appointmentCode}`,
+          body: `${existing.doctor.user.fullName} updated your consultation notes and follow-up instructions. View them anytime in your CareGrid Patient Portal.`,
+          payload: { appointmentId: existing.id, followUpDate: dto.followUpDate || null },
+        },
+      });
+
+      await this.auditService.record(tx, {
+        actorId: actor.id,
+        actorName: actor.fullName,
+        actorRole: actor.role,
+        branchId: existing.branchId,
+        entityType: 'Appointment',
+        entityId: id,
+        action: 'CLINICAL_FOLLOWUP_NOTES_RECORDED',
+        reason: dto.followUpDate
+          ? `Follow-up scheduled for ${dto.followUpDate.slice(0, 10)}`
+          : 'Consultation summary documented',
+        beforeJson: { notes: existing.notes, version: existing.version },
+        afterJson: { notes: updated.notes, version: updated.version },
+        correlationId,
+      });
+
+      return updated;
     });
   }
 }

@@ -32,10 +32,19 @@ export class AuthController {
 
   private setRefreshCookie(res: Response, token: string) {
     const secure = this.configService.get<string>('COOKIE_SECURE') === 'true';
+    const configuredSameSite = (
+      this.configService.get<string>('COOKIE_SAMESITE') || 'lax'
+    ).toLowerCase();
+    const sameSite: 'lax' | 'strict' | 'none' =
+      configuredSameSite === 'none' && secure
+        ? 'none'
+        : configuredSameSite === 'strict'
+          ? 'strict'
+          : 'lax';
     const days = Number(this.configService.get<string>('JWT_REFRESH_TTL_DAYS') || 7);
     res.cookie(REFRESH_COOKIE_NAME, token, {
       httpOnly: true,
-      sameSite: secure ? 'none' : 'lax',
+      sameSite,
       secure,
       path: '/api/v1/auth',
       maxAge: days * 24 * 60 * 60 * 1000,

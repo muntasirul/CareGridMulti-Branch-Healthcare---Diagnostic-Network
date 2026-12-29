@@ -6,6 +6,13 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 export function configureApp(app: INestApplication) {
+  // Trust reverse proxy headers (Render / Railway / Vercel) for accurate req.ip throttling & audit logs
+  const httpAdapter = app.getHttpAdapter();
+  const expressApp = httpAdapter?.getInstance?.();
+  if (expressApp && typeof expressApp.set === 'function') {
+    expressApp.set('trust proxy', 1);
+  }
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },

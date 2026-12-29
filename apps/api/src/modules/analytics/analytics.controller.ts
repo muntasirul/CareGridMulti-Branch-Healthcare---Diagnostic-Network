@@ -14,10 +14,11 @@ export class AnalyticsController {
   @Roles(UserRole.SUPER_ADMIN, UserRole.RECEPTIONIST, UserRole.DOCTOR, UserRole.PATHOLOGIST)
   @ApiOperation({
     summary:
-      'Real-time multi-branch executive KPIs, diagnostic turnaround performance, doctor utilization, and financial collection metrics',
+      'Real-time multi-branch executive KPIs, diagnostic turnaround performance, SLA alerts, doctor utilization, and financial collection metrics',
   })
   @ApiQuery({ name: 'branchId', required: false })
-  async overview(@Query('branchId') branchId?: string) {
-    return this.analyticsService.getOverview(branchId);
+  @ApiQuery({ name: 'range', required: false, enum: ['today', '7d', '30d', 'all'] })
+  async overview(@Query('branchId') branchId?: string, @Query('range') range?: string) {
+    return this.analyticsService.getOverview(branchId, range);
   }
 }

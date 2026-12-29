@@ -409,6 +409,14 @@ export default function PatientPortalPage() {
                       <td className="px-4 py-3">
                         <p className="font-medium text-ink">{apt.doctor?.user?.fullName}</p>
                         <p className="text-xs text-ink-muted">{apt.doctor?.specialty}</p>
+                        {apt.notes && (
+                          <div className="mt-2 rounded-lg border border-clinical-200 bg-clinical-50/70 px-2.5 py-1.5 text-[11px] text-clinical-800 whitespace-pre-line">
+                            <span className="font-semibold block text-[10px] uppercase tracking-wider text-clinical-600 mb-0.5">
+                              Physician Summary &amp; Follow-Up
+                            </span>
+                            {apt.notes}
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-ink-secondary">
                         <span className="font-mono text-clinical-700 mr-1.5">

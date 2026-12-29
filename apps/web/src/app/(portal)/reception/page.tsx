@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowRightCircle,
   CheckCircle2,
+  Edit3,
   Megaphone,
   RotateCcw,
   Search,
@@ -15,7 +16,7 @@ import {
 import { useAuth } from '@/providers/auth-provider';
 import { useSocketEvent } from '@/providers/socket-provider';
 import { useToast } from '@/providers/toast-provider';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, ApiClientError } from '@/lib/api';
 import { formatDateOnly, formatDateTime, todayYMD } from '@/lib/format';
 import {
   Button,
@@ -24,6 +25,10 @@ import {
   Panel,
   StatusBadge,
 } from '@/components/ui/primitives';
+import {
+  OccConflictModal,
+  OccConflictState,
+} from '@/components/occ-conflict-modal';
 
 export default function ReceptionDeskPage() {
   const { user } = useAuth();
@@ -53,6 +58,18 @@ export default function ReceptionDeskPage() {
   // Walk-in Check-in Modal
   const [walkInPatient, setWalkInPatient] = useState<any | null>(null);
   const [walkInDoctorId, setWalkInDoctorId] = useState('');
+
+  // OCC-Guarded Patient Profile Editor
+  const [editingPatient, setEditingPatient] = useState<any | null>(null);
+  const [editForm, setEditForm] = useState({
+    fullName: '',
+    phone: '',
+    address: '',
+    allergies: '',
+    chronicConditions: '',
+    reason: '',
+  });
+  const [patientOccConflict, setPatientOccConflict] = useState<OccConflictState | null>(null);
 
   const loadStatic = useCallback(async () => {
     try {
@@ -210,6 +227,72 @@ export default function ReceptionDeskPage() {
       await loadOperational();
     } catch (err: any) {
       pushToast({ tone: 'error', title: 'Rebook failed', description: err?.message });
+    }
+  }
+
+  function openPatientEditor(p: any) {
+    setEditingPatient(p);
+    setEditForm({
+      fullName: p.fullName || '',
+      phone: p.phone || '',
+      address: p.address || '',
+      allergies: p.allergies || '',
+      chronicConditions: p.chronicConditions || '',
+      reason: 'Updated clinical/contact record at front desk',
+    });
+  }
+
+  async function submitPatientEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingPatient) return;
+    try {
+      const updated = await apiRequest(`/patients/${editingPatient.id}`, {
+        method: 'PATCH',
+        body: {
+          expectedVersion: editingPatient.version,
+          fullName: editForm.fullName,
+          phone: editForm.phone,
+          address: editForm.address,
+          allergies: editForm.allergies,
+          chronicConditions: editForm.chronicConditions,
+          reason: editForm.reason,
+        },
+      });
+      pushToast({
+        tone: 'success',
+        title: `Patient Updated (v${updated.version})`,
+        description: `${updated.mrn} saved and recorded in the immutable audit trail.`,
+      });
+      setEditingPatient(null);
+      void searchPatients(patientQuery);
+    } catch (err: any) {
+      if (
+        err instanceof ApiClientError &&
+        err.statusCode === 409 &&
+        err.errorCode === 'OPTIMISTIC_LOCK_CONFLICT'
+      ) {
+        const latest = err.details?.latestRecord;
+        setPatientOccConflict({
+          message: err.message,
+          expectedVersion: editingPatient.version,
+          currentVersion: err.details?.currentVersion || editingPatient.version + 1,
+          localDraftSummary: [
+            { label: 'Full Name', value: editForm.fullName },
+            { label: 'Phone', value: editForm.phone },
+            { label: 'Allergies', value: editForm.allergies || '—' },
+            { label: 'Address', value: editForm.address || '—' },
+          ],
+          serverLatestSummary: [
+            { label: 'Full Name', value: latest?.fullName || '—' },
+            { label: 'Phone', value: latest?.phone || '—' },
+            { label: 'Allergies', value: latest?.allergies || '—' },
+            { label: 'Address', value: latest?.address || '—' },
+          ],
+          latestRecord: latest,
+        });
+      } else {
+        pushToast({ tone: 'error', title: 'Update failed', description: err?.message });
+      }
     }
   }
 
@@ -538,14 +621,24 @@ export default function ReceptionDeskPage() {
                       {p._count?.diagnosticOrders || 0} lab orders
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setWalkInPatient(p)}
-                    className="shrink-0"
-                  >
-                    Walk-In Queue
-                  </Button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      title={`Edit Global Profile (OCC v${p.version})`}
+                      onClick={() => openPatientEditor(p)}
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setWalkInPatient(p)}
+                    >
+                      Walk-In
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -695,6 +788,96 @@ export default function ReceptionDeskPage() {
           </div>
         </div>
       </Modal>
+
+      {/* OCC-Protected Global Patient Edit Modal */}
+      <Modal
+        open={Boolean(editingPatient)}
+        onClose={() => setEditingPatient(null)}
+        title={editingPatient ? `Edit Unified Record — ${editingPatient.mrn}` : ''}
+        subtitle={
+          editingPatient
+            ? `Locking Version: v${editingPatient.version} • Prevents accidental simultaneous overwrites across branches.`
+            : ''
+        }
+      >
+        <form onSubmit={submitPatientEdit} className="space-y-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1">Full Name</label>
+              <input
+                required
+                value={editForm.fullName}
+                onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1">Phone</label>
+              <input
+                required
+                value={editForm.phone}
+                onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm font-mono"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1">Address</label>
+            <input
+              value={editForm.address}
+              onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+              className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1">Allergies</label>
+              <input
+                value={editForm.allergies}
+                onChange={(e) => setEditForm({ ...editForm, allergies: e.target.value })}
+                className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                Chronic Conditions
+              </label>
+              <input
+                value={editForm.chronicConditions}
+                onChange={(e) => setEditForm({ ...editForm, chronicConditions: e.target.value })}
+                className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1">
+              Audit Reason for Change
+            </label>
+            <input
+              required
+              value={editForm.reason}
+              onChange={(e) => setEditForm({ ...editForm, reason: e.target.value })}
+              className="w-full rounded-xl border border-line-strong px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <Button type="button" variant="secondary" onClick={() => setEditingPatient(null)}>
+              Cancel
+            </Button>
+            <Button type="submit">Save Changes (v{editingPatient?.version})</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <OccConflictModal
+        conflict={patientOccConflict}
+        onClose={() => setPatientOccConflict(null)}
+        onReloadLatest={(latestRecord) => {
+          setPatientOccConflict(null);
+          if (latestRecord) openPatientEditor(latestRecord);
+          void searchPatients(patientQuery);
+        }}
+      />
     </div>
   );
 }

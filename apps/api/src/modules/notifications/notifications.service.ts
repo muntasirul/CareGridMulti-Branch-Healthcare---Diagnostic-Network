@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { Interval } from '@nestjs/schedule';
+import { Cron, CronExpression, Interval } from '@nestjs/schedule';
 import { NotificationChannel, NotificationStatus, UserRole } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../common/services/audit.service';
@@ -98,6 +98,32 @@ export class NotificationsService {
     }
 
     return processedCount;
+  }
+
+  /**
+   * Automated hourly hygiene job purging expired IdempotencyKey and old revoked RefreshToken rows
+   * so security and concurrency tables stay lean at multi-branch scale.
+   */
+  @Cron(CronExpression.EVERY_HOUR)
+  async cleanupExpiredSecurityRecords() {
+    if (process.env.DISABLE_OUTBOX_WORKER === 'true') return;
+    try {
+      const now = new Date();
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 3600000);
+      const [idemDel, tokDel] = await Promise.all([
+        this.prisma.idempotencyKey.deleteMany({ where: { expiresAt: { lt: now } } }),
+        this.prisma.refreshToken.deleteMany({
+          where: { OR: [{ expiresAt: { lt: now } }, { revokedAt: { lt: sevenDaysAgo } }] },
+        }),
+      ]);
+      if (idemDel.count > 0 || tokDel.count > 0) {
+        this.logger.log(
+          `Hygiene cleanup purged ${idemDel.count} expired idempotency keys and ${tokDel.count} stale refresh tokens.`,
+        );
+      }
+    } catch {
+      // non-fatal background hygiene
+    }
   }
 
   async getMyNotifications(actor: AuthenticatedUser) {

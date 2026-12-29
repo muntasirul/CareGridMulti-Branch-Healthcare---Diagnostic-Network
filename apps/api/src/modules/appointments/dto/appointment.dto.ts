@@ -5,6 +5,7 @@ import {
   IsString,
   IsUUID,
   Min,
+  MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -73,4 +74,19 @@ export class CancelAppointmentDto {
   @IsOptional()
   @IsString()
   reason?: string;
+}
+
+export class SaveClinicalNotesDto {
+  @ApiProperty({
+    example:
+      'Diagnosis: Borderline hyperlipidemia. Rx: Atorvastatin 10mg nocte, low-saturated-fat diet. Follow-up: Repeat Lipid Profile in 8 weeks.',
+  })
+  @IsString()
+  @MinLength(5)
+  clinicalSummary!: string;
+
+  @ApiPropertyOptional({ example: '2027-02-20' })
+  @IsOptional()
+  @IsDateString()
+  followUpDate?: string;
 }

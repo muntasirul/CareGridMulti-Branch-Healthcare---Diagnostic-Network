@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
 import { useSocket, useSocketEvent } from '@/providers/socket-provider';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, API_DOCS_URL } from '@/lib/api';
 import { formatDateTime, formatRoleLabel } from '@/lib/format';
 import { CareGridLogo } from './brand-mark';
 import { StatusBadge } from './ui/primitives';
@@ -153,7 +153,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               Waiting-Room Board ({branchCode})
             </Link>
             <a
-              href="http://localhost:4000/api/docs"
+              href={API_DOCS_URL}
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-canvas hover:text-clinical-800"

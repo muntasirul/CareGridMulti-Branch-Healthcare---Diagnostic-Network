@@ -9,14 +9,15 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { AppointmentStatus } from '@prisma/client';
+import { AppointmentStatus, UserRole } from '@prisma/client';
 import { AppointmentsService } from './appointments.service';
 import {
   BookAppointmentDto,
   CancelAppointmentDto,
   RescheduleAppointmentDto,
+  SaveClinicalNotesDto,
 } from './dto/appointment.dto';
-import { CorrelationId, CurrentUser } from '../../common/decorators/auth.decorators';
+import { CorrelationId, CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../../common/middleware/correlation-id.middleware';
 import { IdempotencyInterceptor } from '../../common/interceptors/idempotency.interceptor';
 
@@ -81,5 +82,20 @@ export class AppointmentsController {
     @CorrelationId() correlationId: string,
   ) {
     return this.appointmentsService.cancel(id, dto, actor, correlationId);
+  }
+
+  @Patch(':id/clinical-notes')
+  @Roles(UserRole.DOCTOR, UserRole.SUPER_ADMIN)
+  @ApiOperation({
+    summary:
+      'Record physician consultation diagnosis, prescription summary, and follow-up date (notifies patient)',
+  })
+  async saveClinicalNotes(
+    @Param('id') id: string,
+    @Body() dto: SaveClinicalNotesDto,
+    @CurrentUser() actor: AuthenticatedUser,
+    @CorrelationId() correlationId: string,
+  ) {
+    return this.appointmentsService.saveClinicalNotes(id, dto, actor, correlationId);
   }
 }

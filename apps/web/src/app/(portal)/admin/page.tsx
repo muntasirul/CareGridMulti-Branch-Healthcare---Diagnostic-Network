@@ -14,6 +14,7 @@ import {
 import {
   BarChart3,
   BellRing,
+  Download,
   FileClock,
   RefreshCw,
   ShieldAlert,
@@ -38,6 +39,7 @@ export default function AdminExecutivePage() {
   const [tab, setTab] = useState<'analytics' | 'audit' | 'outbox'>('analytics');
   const [branches, setBranches] = useState<any[]>([]);
   const [branchId, setBranchId] = useState('');
+  const [range, setRange] = useState<'all' | '30d' | '7d' | 'today'>('all');
   const [overview, setOverview] = useState<any>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [auditSearch, setAuditSearch] = useState('');
@@ -49,16 +51,20 @@ export default function AdminExecutivePage() {
 
   const loadAnalytics = useCallback(async () => {
     try {
+      const params = new URLSearchParams();
+      if (branchId) params.set('branchId', branchId);
+      if (range !== 'all') params.set('range', range);
+      const qStr = params.toString() ? `?${params.toString()}` : '';
       const [brs, ov] = await Promise.all([
         apiRequest<any[]>('/branches'),
-        apiRequest(`/analytics/overview${branchId ? `?branchId=${branchId}` : ''}`),
+        apiRequest(`/analytics/overview${qStr}`),
       ]);
       setBranches(brs);
       setOverview(ov);
     } catch {
       // ignore
     }
-  }, [branchId]);
+  }, [branchId, range]);
 
   const loadAudit = useCallback(async () => {
     try {
@@ -119,6 +125,51 @@ export default function AdminExecutivePage() {
     }
   }
 
+  function handleExportCsv() {
+    if (!overview?.branchBreakdown) return;
+    const headers = [
+      'Branch Code',
+      'Branch Name',
+      'City',
+      'Appointments',
+      'Disrupted',
+      'Live Queue Active',
+      'Pending Labs',
+      'Published Labs',
+      'Net Billed (BDT)',
+      'Net Collected (BDT)',
+      'Outstanding Receivables (BDT)',
+      'Refunds (BDT)',
+    ];
+    const rows = overview.branchBreakdown.map((b: any) =>
+      [
+        b.branchCode,
+        `"${b.branchName}"`,
+        `"${b.city}"`,
+        b.appointmentsTotal,
+        b.appointmentsDisrupted,
+        b.liveQueueActive,
+        b.labPending,
+        b.labPublished,
+        b.netBilled,
+        b.netCollected,
+        b.outstandingReceivables,
+        b.refunds,
+      ].join(','),
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `caregrid-branch-report-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    pushToast({ tone: 'success', title: 'Branch Financial & Ops CSV Exported' });
+  }
+
   const kpis = overview?.kpis;
 
   return (
@@ -129,9 +180,19 @@ export default function AdminExecutivePage() {
         actions={
           <>
             <select
+              value={range}
+              onChange={(e) => setRange(e.target.value as any)}
+              className="rounded-full border border-line-strong bg-white px-3.5 py-2 text-xs font-medium"
+            >
+              <option value="all">All Time</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="today">Today</option>
+            </select>
+            <select
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              className="rounded-md border border-line-strong bg-white px-3 py-2 text-xs font-medium"
+              className="rounded-full border border-line-strong bg-white px-3.5 py-2 text-xs font-medium"
             >
               <option value="">All Branches (Network-Wide)</option>
               {branches.map((b) => (
@@ -140,6 +201,10 @@ export default function AdminExecutivePage() {
                 </option>
               ))}
             </select>
+            <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -221,10 +286,10 @@ export default function AdminExecutivePage() {
               tone="warning"
             />
             <MetricCard
-              label="Lab Turnaround & Review"
+              label="Lab Turnaround & SLA"
               value={`${kpis.avgLabTurnaroundHours}h TAT`}
-              meta={`${kpis.pendingLabReview} awaiting pathologist • ${kpis.disruptionRatePct}% disruption rate`}
-              tone={kpis.pendingLabReview > 0 ? 'danger' : 'default'}
+              meta={`${kpis.pendingLabReview} awaiting review • ${kpis.overdueLabSlaCount || 0} SLA overdue • ${kpis.disruptionRatePct}% disrupted`}
+              tone={(kpis.overdueLabSlaCount || 0) > 0 || kpis.pendingLabReview > 0 ? 'danger' : 'default'}
             />
           </div>
 

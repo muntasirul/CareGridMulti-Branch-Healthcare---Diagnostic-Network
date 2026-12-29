@@ -5,6 +5,7 @@ import {
   AlertOctagon,
   CheckCircle2,
   ClipboardList,
+  FilePenLine,
   FlaskConical,
   Megaphone,
   Play,
@@ -48,6 +49,15 @@ export default function DoctorConsolePage() {
 
   // Emergency Schedule Override Modal
   const [overrideOpen, setOverrideOpen] = useState(false);
+
+  // Consultation Clinical Notes & Follow-Up Modal
+  const [notesTarget, setNotesTarget] = useState<{
+    appointmentId: string;
+    patientName: string;
+    existingNotes?: string | null;
+  } | null>(null);
+  const [clinicalSummary, setClinicalSummary] = useState('');
+  const [followUpDate, setFollowUpDate] = useState('');
   const [overrideType, setOverrideType] = useState<'UNAVAILABLE' | 'DELAYED'>('UNAVAILABLE');
   const [overrideStart, setOverrideStart] = useState(`${todayYMD()}T13:30`);
   const [overrideEnd, setOverrideEnd] = useState(`${todayYMD()}T17:30`);
@@ -152,6 +162,31 @@ export default function DoctorConsolePage() {
       setClinicalNotes('');
     } catch (err: any) {
       pushToast({ tone: 'error', title: 'Order failed', description: err?.message });
+    }
+  }
+
+  async function submitClinicalNotes(e: React.FormEvent) {
+    e.preventDefault();
+    if (!notesTarget) return;
+    try {
+      await apiRequest(`/appointments/${notesTarget.appointmentId}/clinical-notes`, {
+        method: 'PATCH',
+        body: {
+          clinicalSummary,
+          ...(followUpDate ? { followUpDate } : {}),
+        },
+      });
+      pushToast({
+        tone: 'success',
+        title: 'Consultation & Follow-Up Saved',
+        description: `${notesTarget.patientName} was notified and can view instructions in their portal.`,
+      });
+      setNotesTarget(null);
+      setClinicalSummary('');
+      setFollowUpDate('');
+      await loadData();
+    } catch (err: any) {
+      pushToast({ tone: 'error', title: 'Unable to save notes', description: err?.message });
     }
   }
 
@@ -293,6 +328,23 @@ export default function DoctorConsolePage() {
                           <FlaskConical className="h-3.5 w-3.5" />
                           Order Lab
                         </Button>
+                        {entry.appointmentId && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => {
+                              setNotesTarget({
+                                appointmentId: entry.appointmentId,
+                                patientName: entry.patient?.fullName,
+                              });
+                              setClinicalSummary('');
+                              setFollowUpDate('');
+                            }}
+                          >
+                            <FilePenLine className="h-3.5 w-3.5" />
+                            Notes
+                          </Button>
+                        )}
                         {entry.status === 'CALLED' && (
                           <Button
                             size="sm"
@@ -605,6 +657,52 @@ export default function DoctorConsolePage() {
             <Button type="submit" variant="danger">
               Execute Override Cascade
             </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Consultation Summary & Follow-Up Plan Modal */}
+      <Modal
+        open={Boolean(notesTarget)}
+        onClose={() => setNotesTarget(null)}
+        title="Consultation Summary & Follow-Up Plan"
+        subtitle={
+          notesTarget
+            ? `Patient: ${notesTarget.patientName} • Automatically audited and delivered to the Patient Portal.`
+            : ''
+        }
+      >
+        <form onSubmit={submitClinicalNotes} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1">
+              Diagnosis, Prescription &amp; Care Instructions
+            </label>
+            <textarea
+              required
+              minLength={5}
+              rows={4}
+              value={clinicalSummary}
+              onChange={(e) => setClinicalSummary(e.target.value)}
+              placeholder="e.g. Diagnosis: Mild dyslipidemia. Rx: Lifestyle modification + Atorvastatin 10mg nightly. Repeat Lipid Panel prior to follow-up."
+              className="w-full rounded-xl border border-line-strong px-3.5 py-2.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink-secondary mb-1">
+              Recommended Follow-Up Date (Optional)
+            </label>
+            <input
+              type="date"
+              value={followUpDate}
+              onChange={(e) => setFollowUpDate(e.target.value)}
+              className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-xs font-mono"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <Button type="button" variant="secondary" onClick={() => setNotesTarget(null)}>
+              Cancel
+            </Button>
+            <Button type="submit">Save &amp; Notify Patient</Button>
           </div>
         </form>
       </Modal>

@@ -131,9 +131,30 @@ export class DiagnosticsService {
       take: 100,
     });
 
+    const nowMs = Date.now();
+    const withSla = orders.map((order) => {
+      const active = ![
+        DiagnosticStatus.APPROVED_PUBLISHED,
+        DiagnosticStatus.CANCELLED,
+      ].includes(order.status as any);
+      const refTime = (order.sampleCollectedAt || order.createdAt).getTime();
+      const elapsedHours = Math.round(((nowMs - refTime) / 3600000) * 10) / 10;
+      const minSla =
+        order.items.length > 0
+          ? Math.min(...order.items.map((it) => it.test.turnaroundHours || 6))
+          : 6;
+      const slaHours = order.priority === OrderPriority.URGENT ? Math.min(2, minSla) : minSla;
+      return {
+        ...order,
+        elapsedHours,
+        slaHours,
+        isSlaOverdue: active && elapsedHours > slaHours,
+      };
+    });
+
     // Strict patient safety gate: never leak unverified/draft lab values to patients
     if (actor.role === UserRole.PATIENT) {
-      return orders.map((order) => {
+      return withSla.map((order) => {
         if (order.status !== DiagnosticStatus.APPROVED_PUBLISHED) {
           return {
             ...order,
@@ -148,7 +169,7 @@ export class DiagnosticsService {
       });
     }
 
-    return orders;
+    return withSla;
   }
 
   async getOrderById(id: string, actor: AuthenticatedUser) {

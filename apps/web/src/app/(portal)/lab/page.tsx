@@ -272,9 +272,14 @@ export default function DiagnosticsWorkbenchPage() {
                 orders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-slate-50/60 align-top">
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-mono font-semibold text-ink">{ord.orderCode}</span>
                         {ord.priority === 'URGENT' && <StatusBadge status="URGENT" />}
+                        {ord.isSlaOverdue && (
+                          <span className="inline-flex items-center rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-900">
+                            SLA Overdue ({ord.elapsedHours}h / {ord.slaHours}h)
+                          </span>
+                        )}
                       </div>
                       <p className="font-mono text-[11px] text-clinical-700 mt-0.5">
                         {ord.accessionNumber || 'Pending specimen'}

@@ -6,8 +6,18 @@ import { PrismaService } from '../../prisma/prisma.service';
 export class AnalyticsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getOverview(branchId?: string) {
+  async getOverview(branchId?: string, range?: string) {
     const branchWhere = branchId ? { branchId } : {};
+
+    let since: Date | undefined;
+    if (range === 'today') {
+      since = new Date();
+      since.setHours(0, 0, 0, 0);
+    } else if (range === '7d') {
+      since = new Date(Date.now() - 7 * 24 * 3600000);
+    } else if (range === '30d') {
+      since = new Date(Date.now() - 30 * 24 * 3600000);
+    }
 
     const [
       branches,
@@ -21,7 +31,10 @@ export class AnalyticsService {
       this.prisma.branch.findMany({ where: { isActive: true }, orderBy: { code: 'asc' } }),
       this.prisma.patient.count(),
       this.prisma.appointment.findMany({
-        where: branchWhere,
+        where: {
+          ...branchWhere,
+          ...(since ? { slotStart: { gte: since } } : {}),
+        },
         select: {
           id: true,
           branchId: true,
@@ -31,17 +44,26 @@ export class AnalyticsService {
         },
       }),
       this.prisma.diagnosticOrder.findMany({
-        where: branchWhere,
+        where: {
+          ...branchWhere,
+          ...(since ? { createdAt: { gte: since } } : {}),
+        },
         select: {
           id: true,
           branchId: true,
           status: true,
+          priority: true,
+          createdAt: true,
           sampleCollectedAt: true,
           publishedAt: true,
+          items: { select: { test: { select: { turnaroundHours: true } } } },
         },
       }),
       this.prisma.invoice.findMany({
-        where: branchWhere,
+        where: {
+          ...branchWhere,
+          ...(since ? { createdAt: { gte: since } } : {}),
+        },
         select: {
           id: true,
           branchId: true,
@@ -109,6 +131,23 @@ export class AnalyticsService {
           o.status as any,
         ),
     ).length;
+
+    const nowMs = Date.now();
+    const overdueLabSlaCount = diagnosticOrders.filter((o) => {
+      if (
+        [DiagnosticStatus.APPROVED_PUBLISHED, DiagnosticStatus.CANCELLED].includes(o.status as any)
+      ) {
+        return false;
+      }
+      const refMs = (o.sampleCollectedAt || o.createdAt).getTime();
+      const elapsedHrs = (nowMs - refMs) / 3600000;
+      const minSla =
+        o.items.length > 0
+          ? Math.min(...o.items.map((it) => it.test.turnaroundHours || 6))
+          : 6;
+      const slaHrs = o.priority === 'URGENT' ? Math.min(2, minSla) : minSla;
+      return elapsedHrs > slaHrs;
+    }).length;
 
     // Financial Totals
     const grossBilled = invoices.reduce((s, i) => s + Number(i.subtotal), 0);
@@ -178,6 +217,7 @@ export class AnalyticsService {
     return {
       generatedAt: new Date().toISOString(),
       filterBranchId: branchId || null,
+      filterRange: range || 'all',
       kpis: {
         totalUnifiedPatients: totalPatients,
         totalAppointments,
@@ -188,6 +228,7 @@ export class AnalyticsService {
         totalDiagnosticOrders: diagnosticOrders.length,
         activeLabPipeline,
         pendingLabReview,
+        overdueLabSlaCount,
         avgLabTurnaroundHours,
         grossBilled,
         totalDiscounts,
