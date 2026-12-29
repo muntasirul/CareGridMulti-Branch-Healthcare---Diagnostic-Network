@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nestjs",
-  "installCommand": "cd ../.. && npm install",
+  "installCommand": "cd ../.. && npm install --include=dev",
   "buildCommand": "cd ../.. && npm run build:shared && npx --workspace=apps/api prisma generate && npm run build:api && (if [ -n \"$DATABASE_URL\" ]; then npx --workspace=apps/api prisma migrate deploy && node apps/api/dist/prisma/seed.js; fi)"
 }
