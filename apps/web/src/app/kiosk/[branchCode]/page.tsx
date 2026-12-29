@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
 import { useSocket, useSocketEvent } from '@/providers/socket-provider';
+import { useAuth } from '@/providers/auth-provider';
+import { getDefaultRouteForRole } from '@/lib/format';
 import { CareGridLogo } from '@/components/brand-mark';
 import { Panel } from '@/components/ui/primitives';
 
@@ -26,6 +28,7 @@ export default function WaitingRoomKioskPage() {
   const params = useParams();
   const branchCode = String(params?.branchCode || 'DHK-01').toUpperCase();
   const { socket, status: wsStatus } = useSocket();
+  const { user } = useAuth();
   const [feed, setFeed] = useState<any>(null);
   const [nowStr, setNowStr] = useState('');
 
@@ -108,11 +111,11 @@ export default function WaitingRoomKioskPage() {
             </div>
 
             <Link
-              href="/login"
+              href={user ? getDefaultRouteForRole(user.role) : '/login'}
               className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white hover:bg-clinical-50 text-clinical-800 text-xs font-medium px-4 py-2 transition-colors"
             >
               <UserCircle2 className="h-3.5 w-3.5 text-clinical-600" />
-              Portal Log In
+              {user ? user.fullName : 'Portal Log In'}
             </Link>
 
             <Link

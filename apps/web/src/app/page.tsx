@@ -8,10 +8,10 @@ import {
   MonitorPlay,
   Phone,
   ShieldCheck,
-  UserCircle2,
 } from 'lucide-react';
 import { CareGridLogo } from '@/components/brand-mark';
 import { HomeClinicalSearch } from '@/components/home-clinical-search';
+import { HomeHeaderActions } from '@/components/home-header-actions';
 
 const CAMPUSES = [
   {
@@ -65,21 +65,7 @@ export default function HomePage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-clinical-800 hover:text-clinical-600 px-3 py-2"
-            >
-              <UserCircle2 className="h-4 w-4 text-clinical-600" />
-              <span>Log in</span>
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 rounded-full bg-clinical-600 hover:bg-clinical-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 transition-colors shadow-sm"
-            >
-              Request appointment
-            </Link>
-          </div>
+          <HomeHeaderActions />
         </div>
       </header>
 
