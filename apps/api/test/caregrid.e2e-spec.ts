@@ -5,6 +5,7 @@ import { ensureTestPostgresAndSeed, teardownTestPostgres } from './test-helpers'
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/main';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { NotificationsService } from '../src/modules/notifications/notifications.service';
 
 describe('CareGrid End-to-End Engineering & Concurrency Verification', () => {
   let app: INestApplication;
@@ -521,6 +522,117 @@ describe('CareGrid End-to-End Engineering & Concurrency Verification', () => {
         .expect(200);
       expect(analyticsRes.body.branchBreakdown.length).toBe(3);
       expect(analyticsRes.body.kpis.totalUnifiedPatients).toBeGreaterThanOrEqual(6);
+    });
+  });
+
+  describe('8. Transactional Outbox Dead-Letter Recovery & Admin Retry', () => {
+    it('moves simulated SMS failures to FAILED dead-letter and recovers cleanly via Admin 1-click retry', async () => {
+      const notificationsService = app.get(NotificationsService);
+
+      const enqueued = await request(app.getHttpServer())
+        .post('/api/v1/notifications/outbox/simulate-failure')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(201);
+      expect(enqueued.body.status).toBe('PENDING');
+
+      // Temporarily allow worker batch execution and drive backoff attempts to FAILED
+      const prevDisable = process.env.DISABLE_OUTBOX_WORKER;
+      process.env.DISABLE_OUTBOX_WORKER = 'false';
+      try {
+        await notificationsService.processOutboxBatch();
+        // Force nextAttemptAt to now for deterministic test speed
+        await prisma.notificationOutbox.update({
+          where: { id: enqueued.body.id },
+          data: { nextAttemptAt: new Date(Date.now() - 1000) },
+        });
+        await notificationsService.processOutboxBatch();
+
+        const deadLetter = await prisma.notificationOutbox.findUniqueOrThrow({
+          where: { id: enqueued.body.id },
+        });
+        expect(deadLetter.status).toBe('FAILED');
+        expect(deadLetter.lastError).toContain('Simulated External SMS/SMTP Gateway');
+
+        // Admin triggers 1-click retry -> recovers to SENT
+        const retried = await request(app.getHttpServer())
+          .post(`/api/v1/notifications/outbox/${enqueued.body.id}/retry`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .expect(201);
+        expect(retried.body.status).toBe('SENT');
+      } finally {
+        process.env.DISABLE_OUTBOX_WORKER = prevDisable;
+      }
+    });
+  });
+
+  describe('9. Clinical Follow-Up Notes, Patient OCC Edit, Date-Range Analytics & ACID Rollback', () => {
+    it('records doctor follow-up notes, enforces OCC on patient edits, filters analytics, and rolls back mid-tx failures', async () => {
+      // Doctor records clinical summary & follow-up date on Amina's consultation
+      const apt = await prisma.appointment.findUniqueOrThrow({
+        where: { appointmentCode: 'APT-2026-0003' },
+      });
+      const noted = await request(app.getHttpServer())
+        .patch(`/api/v1/appointments/${apt.id}/clinical-notes`)
+        .set('Authorization', `Bearer ${doctorToken}`)
+        .send({
+          clinicalSummary: 'Mild dyslipidemia; initiate statin therapy and dietary modification.',
+          followUpDate: '2027-02-15',
+        })
+        .expect(200);
+      expect(noted.body.notes).toContain('Recommended Follow-Up: 2027-02-15');
+
+      // Reception OCC conflict check on unified patient profile
+      const patient = await prisma.patient.findUniqueOrThrow({
+        where: { mrn: 'MRN-2026-000105' },
+      });
+      const v1 = patient.version;
+      await request(app.getHttpServer())
+        .patch(`/api/v1/patients/${patient.id}`)
+        .set('Authorization', `Bearer ${receptionToken}`)
+        .send({ expectedVersion: v1, allergies: 'Latex, Aspirin', reason: 'Updated allergy list' })
+        .expect(200);
+
+      const stalePatientEdit = await request(app.getHttpServer())
+        .patch(`/api/v1/patients/${patient.id}`)
+        .set('Authorization', `Bearer ${receptionToken}`)
+        .send({ expectedVersion: v1, allergies: 'None', reason: 'Stale tab overwrite attempt' })
+        .expect(409);
+      expect(stalePatientEdit.body.errorCode).toBe('OPTIMISTIC_LOCK_CONFLICT');
+
+      // Analytics range filter + SLA KPI
+      const ranged = await request(app.getHttpServer())
+        .get('/api/v1/analytics/overview?range=30d')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+      expect(ranged.body.filterRange).toBe('30d');
+      expect(typeof ranged.body.kpis.overdueLabSlaCount).toBe('number');
+
+      // Prove ACID mid-transaction rollback leaves zero orphaned rows
+      const rollbackInvoiceNumber = `INV-ROLLBACK-${Date.now()}`;
+      const dhk = await prisma.branch.findUniqueOrThrow({ where: { code: 'DHK-01' } });
+      await expect(
+        prisma.$transaction(async (tx) => {
+          await tx.invoice.create({
+            data: {
+              invoiceNumber: rollbackInvoiceNumber,
+              patientId: patient.id,
+              branchId: dhk.id,
+              subtotal: 500,
+              discountAmount: 0,
+              netTotal: 500,
+              paidAmount: 0,
+              refundedAmount: 0,
+              balanceDue: 500,
+            },
+          });
+          throw new Error('Simulated crash mid-transaction');
+        }),
+      ).rejects.toThrow('Simulated crash mid-transaction');
+
+      const orphaned = await prisma.invoice.findUnique({
+        where: { invoiceNumber: rollbackInvoiceNumber },
+      });
+      expect(orphaned).toBeNull();
     });
   });
 });

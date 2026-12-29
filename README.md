@@ -124,5 +124,6 @@ Key behaviors verified automatically:
 
 - **Database Schema & ERD**: [docs/ERD.md](./docs/ERD.md)
 - **Architectural & Business Explanation (Google Doc Ready)**: [docs/ARCHITECTURE_AND_BUSINESS_EXPLANATION.md](./docs/ARCHITECTURE_AND_BUSINESS_EXPLANATION.md)
+- **Vercel + Render / Neon Deployment Guide**: [docs/DEPLOY_VERCEL.md](./docs/DEPLOY_VERCEL.md)
 - **OpenAPI / Swagger Interactive Reference**: Served live at `/api/docs` (JSON at `/api/docs-json`, importable directly into Postman).
 - **Deployment Configurations**: `apps/api/Dockerfile`, `render.yaml`, `apps/web/vercel.json`, and `docker-compose.yml`.

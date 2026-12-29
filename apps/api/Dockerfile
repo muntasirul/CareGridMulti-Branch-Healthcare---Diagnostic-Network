@@ -27,4 +27,5 @@ COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/node_modules ./node_modules
 
 EXPOSE 4000
-CMD ["sh", "-c", "npx --workspace=apps/api prisma migrate deploy && node apps/api/dist/src/main.js"]
+# Runs Prisma migrations + idempotent fictional demo seed (safe no-op after first boot) + NestJS API
+CMD ["sh", "-c", "npx --workspace=apps/api prisma migrate deploy && node apps/api/dist/prisma/seed.js && node apps/api/dist/src/main.js"]

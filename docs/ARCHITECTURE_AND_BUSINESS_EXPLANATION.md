@@ -71,7 +71,26 @@ Rather than spreading engineering effort thin across shallow CRUD features (e.g.
 
 ### E. Dual-Control Separation of Duties & Zero-Trust Patient Isolation
 - **Decision**: Short-lived JWT Access Tokens (15 min) + SHA-256 hashed rotating `HttpOnly` Refresh Cookies with **token-family reuse detection** (replaying a rotated token revokes the entire session family). Resource ownership is checked server-side on every patient route, Lab Techs are blocked (`403`) from approving/publishing reports, Patients receive `403` on unapproved reports/PDFs, and Public Kiosks strip all patient PHI.
-- **Trade-off**: Storing access tokens strictly in memory on the frontend requires one lightweight silent refresh on full page reload, which improves XSS resilience over `localStorage`.
+- **Trade-off**: Storing access tokens strictly in memory on the frontend requires one lightweight silent refresh on full page reload, which improves XSS resilience over `localStorage`. On Vercel production, Next.js same-origin rewrites (`/api/v1/*` → `BACKEND_URL`) keep refresh cookies first-party so Safari/Chrome third-party cookie restrictions never break sessions.
+
+### F. Versioned REST API + OpenAPI (+ Socket.IO) Over GraphQL
+- **Decision**: Expose a versioned REST API (`/api/v1/*`) documented with OpenAPI 3.0 / Swagger (`/api/docs`) alongside Socket.IO for live push updates.
+- **Benefits**: Native HTTP semantics for concurrency (`409 Conflict`), idempotency headers (`Idempotency-Key`, `X-Idempotent-Replayed`), tracing (`X-Correlation-Id`), direct binary streaming of verified clinical PDFs (`application/pdf`), and predictable per-endpoint RBAC and rate-limiting without GraphQL query-depth DoS or resolver N+1 risk.
+- **Trade-off**: Composite pages (e.g., Patient Portal) issue parallel REST fetches via `Promise.all` rather than a single custom projection query; a GraphQL BFF can cleanly wrap these NestJS services later if mobile apps require dynamic field selection.
+
+---
+
+## 4.1 Failure Modes & Edge-Case Recovery Playbook
+
+| Real-World Failure / Edge Case | How CareGrid Handles & Recovers |
+| :--- | :--- |
+| **10 patients click the same slot at once** | `pg_advisory_xact_lock` + PostgreSQL partial unique index `uniq_active_doctor_slot` → strictly 1 `201 Created`, 9 `409 SLOT_ALREADY_BOOKED`. |
+| **Double-click or Wi-Fi drop retries POST** | `Idempotency-Key` interceptor replays the cached response (`X-Idempotent-Replayed: true`) with zero duplicate bookings or charges; mismatched payloads fail with `409`. |
+| **Two lab techs edit the same test simultaneously** | Conditional `UPDATE ... WHERE version = expectedVersion` returns `409 OPTIMISTIC_LOCK_CONFLICT` + latest server state & editor metadata; UI opens side-by-side Conflict Resolution Modal. |
+| **Operation crashes halfway through a multi-step flow** | Booking+Invoice+Outbox+Audit, Disruption Cascades, and Billing Ledger writes run inside `prisma.$transaction()` — PostgreSQL rolls back cleanly leaving zero partial rows. |
+| **External SMS/Email gateway returns HTTP 503** | Transactional Outbox decouples delivery from clinical writes, retries with exponential backoff (`6s`, `18s`, `54s`), isolates exhausted items as `FAILED`, and allows Admin 1-click Retry. |
+| **Stolen refresh cookie replayed after rotation** | SHA-256 hashed refresh rotation detects replay (`revokedAt !== null`), immediately revokes the entire `familyId`, logs `AUTH_REFRESH_REUSE_REVOKED_FAMILY`, and forces re-authentication. |
+| **Patient steps away from waiting room & misses call** | Marked `SKIPPED`; upon return, **Fair Grace Re-Entry** inserts them behind the next 1 waiting patient (`priorityOrder` interpolation) instead of losing their appointment. |
 
 ---
 
