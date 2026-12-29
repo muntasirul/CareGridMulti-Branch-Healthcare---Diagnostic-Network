@@ -22,7 +22,8 @@
     "build": "npm run build:shared && npm run build:api && npm run build:web",
     "typecheck": "npm run typecheck --workspace=packages/shared && npm run typecheck --workspace=apps/api && npm run typecheck --workspace=apps/web",
     "test": "npm run test:e2e --workspace=apps/api",
-    "test:unit": "npm run test --workspace=apps/api"
+    "test:unit": "npm run test --workspace=apps/api",
+    "test:sqa": "node scripts/sqa-smoke.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
