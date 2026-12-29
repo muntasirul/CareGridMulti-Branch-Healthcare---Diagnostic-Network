@@ -117,12 +117,17 @@ export async function apiRequest<T = any>(
 
   if (!res.ok) {
     if (typeof payload === 'object' && payload !== null) {
+      const obj = payload as any;
+      const detailedMsg =
+        Array.isArray(obj.details) && obj.details.length > 0
+          ? obj.details.map((d: unknown) => String(d)).join(' ')
+          : obj.message;
       throw new ApiClientError({
         statusCode: res.status,
-        errorCode: (payload as any).errorCode,
-        message: (payload as any).message,
-        details: (payload as any).details,
-        correlationId: (payload as any).correlationId,
+        errorCode: obj.errorCode,
+        message: detailedMsg || obj.message,
+        details: obj.details,
+        correlationId: obj.correlationId,
       });
     }
     throw new ApiClientError({

@@ -52,6 +52,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           }
         }
       }
+    } else if (exception instanceof Prisma.PrismaClientInitializationError) {
+      statusCode = HttpStatus.SERVICE_UNAVAILABLE;
+      errorCode = 'DATABASE_NOT_CONFIGURED';
+      message = !process.env.DATABASE_URL
+        ? 'PostgreSQL database is not connected yet on this deployment. Connect DATABASE_URL in Vercel Storage and redeploy caregrid-api.'
+        : 'Unable to connect to the PostgreSQL database. Please verify database availability and retry.';
+      this.logger.error(`[${correlationId}] Prisma init error: ${exception.message}`);
     } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       if (exception.code === 'P2002') {
         statusCode = HttpStatus.CONFLICT;

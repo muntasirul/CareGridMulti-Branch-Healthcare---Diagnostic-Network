@@ -3,9 +3,10 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
 import { useToast } from '@/providers/toast-provider';
+import { apiRequest } from '@/lib/api';
 import { getDefaultRouteForRole } from '@/lib/format';
 import { CareGridLogo } from '@/components/brand-mark';
 import { Button, Panel } from '@/components/ui/primitives';
@@ -58,6 +59,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState('patient@caregrid.health');
   const [password, setPassword] = useState('CareGrid@2026');
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [dbNotConfigured, setDbNotConfigured] = useState(false);
 
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -73,8 +76,21 @@ export default function LoginPage() {
     }
   }, [user, router]);
 
+  useEffect(() => {
+    apiRequest('/health', { skipAuthRefresh: true })
+      .then((h) => {
+        if (h?.database === 'not_configured') {
+          setDbNotConfigured(true);
+        }
+      })
+      .catch(() => {
+        // ignore network check error
+      });
+  }, []);
+
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
+    setFormError(null);
     setSubmitting(true);
     try {
       const signedIn = await login(email, password);
@@ -85,10 +101,12 @@ export default function LoginPage() {
       });
       router.push(getDefaultRouteForRole(signedIn.role));
     } catch (err: any) {
+      const msg = err?.message || 'Please verify your email and password.';
+      setFormError(msg);
       pushToast({
         tone: 'error',
         title: 'Sign-in unsuccessful',
-        description: err?.message || 'Please verify your email and password.',
+        description: msg,
       });
     } finally {
       setSubmitting(false);
@@ -96,6 +114,7 @@ export default function LoginPage() {
   }
 
   async function handleQuickSignIn(demoEmail: string) {
+    setFormError(null);
     setEmail(demoEmail);
     setPassword('CareGrid@2026');
     setSubmitting(true);
@@ -103,10 +122,12 @@ export default function LoginPage() {
       const signedIn = await login(demoEmail, 'CareGrid@2026');
       router.push(getDefaultRouteForRole(signedIn.role));
     } catch (err: any) {
+      const msg = err?.message || 'Ensure the CareGrid API and PostgreSQL database are connected.';
+      setFormError(msg);
       pushToast({
         tone: 'error',
         title: 'Demo sign-in failed',
-        description: err?.message || 'Ensure the CareGrid API is running on port 4000.',
+        description: msg,
       });
     } finally {
       setSubmitting(false);
@@ -115,6 +136,7 @@ export default function LoginPage() {
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
+    setFormError(null);
     setSubmitting(true);
     try {
       const created = await registerPatient({
@@ -133,10 +155,12 @@ export default function LoginPage() {
       });
       router.push('/patient');
     } catch (err: any) {
+      const msg = err?.message || 'Please review your information.';
+      setFormError(msg);
       pushToast({
         tone: 'error',
         title: 'Registration error',
-        description: err?.message || 'Please review your information.',
+        description: msg,
       });
     } finally {
       setSubmitting(false);
@@ -164,7 +188,10 @@ export default function LoginPage() {
           <div className="flex border-b border-line mb-6">
             <button
               type="button"
-              onClick={() => setMode('login')}
+              onClick={() => {
+                setMode('login');
+                setFormError(null);
+              }}
               className={`flex items-center gap-2 pb-3.5 px-1 mr-7 text-sm font-semibold border-b-2 transition-colors ${
                 mode === 'login'
                   ? 'border-clinical-600 text-clinical-800'
@@ -176,7 +203,10 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
-              onClick={() => setMode('register')}
+              onClick={() => {
+                setMode('register');
+                setFormError(null);
+              }}
               className={`flex items-center gap-2 pb-3.5 px-1 text-sm font-semibold border-b-2 transition-colors ${
                 mode === 'register'
                   ? 'border-clinical-600 text-clinical-800'
@@ -187,6 +217,30 @@ export default function LoginPage() {
               Create Patient Account
             </button>
           </div>
+
+          {dbNotConfigured && (
+            <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 flex items-start gap-2.5">
+              <AlertTriangle className="h-4 w-4 text-[#8A5A00] shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">Cloud PostgreSQL Not Linked Yet</p>
+                <p className="mt-0.5 leading-relaxed">
+                  Connect a PostgreSQL database (<code>DATABASE_URL</code>) to{' '}
+                  <strong>caregrid-api</strong> in Vercel Storage and redeploy to activate cloud
+                  login and registration.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {formError && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-[#B42318] flex items-start gap-2.5"
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{formError}</span>
+            </div>
+          )}
 
           {mode === 'login' ? (
             <form onSubmit={handleLogin} className="space-y-4">

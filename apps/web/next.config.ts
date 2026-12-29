@@ -2,12 +2,15 @@ import type { NextConfig } from 'next';
 
 const backendUrl = process.env.BACKEND_URL?.replace(/\/+$/, '');
 const wsUrl = process.env.NEXT_PUBLIC_WS_URL?.replace(/\/+$/, '');
+const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '');
 const isProduction = process.env.NODE_ENV === 'production';
+const isHttpsDeploy =
+  process.env.VERCEL === '1' || process.env.FORCE_HTTPS === 'true';
 
 function buildConnectSources(): string {
   const sources = new Set<string>(["'self'"]);
-  const candidates = [backendUrl, wsUrl];
-  if (!isProduction) {
+  const candidates = [backendUrl, wsUrl, apiUrl];
+  if (!isHttpsDeploy) {
     candidates.push('http://localhost:4000');
   }
   for (const raw of candidates) {
@@ -18,7 +21,7 @@ function buildConnectSources(): string {
       const wsProto = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
       sources.add(`${wsProto}//${parsed.host}`);
     } catch {
-      // Ignore relative paths
+      // Ignore relative paths like /api/v1
     }
   }
   return Array.from(sources).join(' ');
@@ -40,17 +43,22 @@ function buildContentSecurityPolicy(): string {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(isProduction ? ['upgrade-insecure-requests'] : []),
+    // Only enforce HTTPS upgrade on deployed HTTPS hosts (never break local http://localhost:4000 API calls)
+    ...(isHttpsDeploy ? ['upgrade-insecure-requests'] : []),
   ];
   return directives.join('; ');
 }
 
 const SECURITY_HEADERS = [
   { key: 'Content-Security-Policy', value: buildContentSecurityPolicy() },
-  {
-    key: 'Strict-Transport-Security',
-    value: 'max-age=63072000; includeSubDomains; preload',
-  },
+  ...(isHttpsDeploy
+    ? [
+        {
+          key: 'Strict-Transport-Security',
+          value: 'max-age=63072000; includeSubDomains; preload',
+        },
+      ]
+    : []),
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
