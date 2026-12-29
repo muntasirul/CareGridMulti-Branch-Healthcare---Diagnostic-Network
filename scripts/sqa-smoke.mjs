@@ -75,6 +75,9 @@ async function main() {
   const webDocs = await fetch(`${WEB_URL}/api/docs`);
   assert(webDocs.status === 404, 'Frontend /api/docs returns 404 (hidden from public UI)', `got ${webDocs.status}`);
 
+  const favicon = await fetch(`${WEB_URL}/favicon.ico`);
+  assert(favicon.status === 200, 'Frontend /favicon.ico returns HTTP 200 (zero console 404)', `got ${favicon.status}`);
+
   const web404 = await fetch(`${WEB_URL}/this-route-does-not-exist`);
   const web404Html = await web404.text();
   assert(
@@ -185,6 +188,18 @@ async function main() {
       analytics.status === 200 && analytics.data.branchBreakdown?.length === 3,
       `Analytics overview works for range=${range}`,
     );
+    if (range === 'all') {
+      const validNumericBars = analytics.data.branchBreakdown.every(
+        (b) =>
+          Number.isFinite(Number(b.netBilled)) &&
+          Number.isFinite(Number(b.netCollected)) &&
+          Number.isFinite(Number(b.outstandingReceivables)),
+      );
+      assert(
+        validNumericBars,
+        'Analytics branchBreakdown exposes finite numeric netBilled/netCollected/outstandingReceivables for Recharts bars',
+      );
+    }
   }
 
   console.log(`\n[CareGrid SQA Summary] ${passed} passed, ${failed} failed\n`);

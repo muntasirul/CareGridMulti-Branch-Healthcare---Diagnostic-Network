@@ -108,7 +108,6 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/caregrid?schema=public
           NODE_ENV: production
-          PORT: 4000
           CORS_ORIGIN: http://localhost:3000
           COOKIE_SECURE: 'false'
           COOKIE_SAMESITE: lax
@@ -116,11 +115,19 @@ jobs:
           JWT_REFRESH_SECRET: ci-sqa-refresh-secret-minimum-32-characters-long
           DISABLE_OUTBOX_WORKER: 'true'
         run: |
-          node apps/api/dist/src/main.js > /tmp/ci-api.log 2>&1 &
+          PORT=4000 node apps/api/dist/src/main.js > /tmp/ci-api.log 2>&1 &
           API_PID=$!
-          npm run start --workspace=apps/web > /tmp/ci-web.log 2>&1 &
+          PORT=3000 npm run start --workspace=apps/web > /tmp/ci-web.log 2>&1 &
           WEB_PID=$!
-          trap "kill $API_PID $WEB_PID 2>/dev/null || true" EXIT
+          cleanup() {
+            STATUS=$?
+            kill $API_PID $WEB_PID 2>/dev/null || true
+            if [ "$STATUS" -ne 0 ]; then
+              echo "=== CI API LOG ===" && cat /tmp/ci-api.log || true
+              echo "=== CI WEB LOG ===" && cat /tmp/ci-web.log || true
+            fi
+          }
+          trap cleanup EXIT
 
           node -e '
             async function waitUp(url) {
@@ -143,25 +150,36 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [quality-and-build, sqa-fullstack-e2e]
     steps:
-      - name: Wait for Vercel Git integration rollout and verify production security headers
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify live Vercel deployment (108-check Full-Stack SQA + HSTS + Backend Swagger)
+        env:
+          SQA_WEB_URL: https://caregrid-web-chi.vercel.app
+          SQA_API_URL: https://caregrid-web-chi.vercel.app/api/v1
+          SQA_ORIGIN: https://caregrid-web-chi.vercel.app
         run: |
           sleep 30
           node -e '
             (async () => {
               const webUrl = "https://caregrid-web-chi.vercel.app";
+              const apiHost = "https://caregrid-api.vercel.app";
               const home = await fetch(webUrl);
-              const html = await home.text();
               if (home.status !== 200) throw new Error("Home status " + home.status);
-              if (/openapi|swagger/i.test(html)) throw new Error("OpenAPI leak on production web!");
-              if (!home.headers.get("content-security-policy")) throw new Error("Missing CSP on prod!");
               if (!home.headers.get("strict-transport-security")) throw new Error("Missing HSTS on prod!");
-              if (home.headers.get("x-frame-options") !== "DENY") throw new Error("Missing X-Frame-Options DENY!");
 
-              const hiddenDocs = await fetch(webUrl + "/api/docs");
-              if (hiddenDocs.status !== 404) throw new Error("Frontend /api/docs must be 404, got " + hiddenDocs.status);
+              const swagger = await fetch(apiHost + "/api/docs");
+              if (swagger.status !== 200) throw new Error("Backend Swagger /api/docs status " + swagger.status);
 
-              const health = await fetch(webUrl + "/api/v1/health");
-              if (health.status !== 200) throw new Error("Health check failed: " + health.status);
-              console.log("Production CD Verification PASSED:", await health.text());
+              const openApiJson = await fetch(apiHost + "/api/docs-json");
+              if (openApiJson.status !== 200) throw new Error("Backend /api/docs-json status " + openApiJson.status);
+
+              console.log("Production HSTS & Backend Swagger verified.");
             })();
           '
+          npm run test:sqa
