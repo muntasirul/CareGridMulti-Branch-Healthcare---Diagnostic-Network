@@ -127,6 +127,8 @@ export class NotificationsService {
   }
 
   async getMyNotifications(actor: AuthenticatedUser) {
+    // Ensure pending outbox entries flush promptly in serverless environments as well as long-lived processes
+    await this.processOutboxBatch();
     if (actor.role === UserRole.PATIENT && actor.patientId) {
       return this.prisma.notificationOutbox.findMany({
         where: {
@@ -145,6 +147,7 @@ export class NotificationsService {
   }
 
   async listOutbox(filters: { status?: NotificationStatus; branchId?: string }) {
+    await this.processOutboxBatch();
     const [items, counts] = await Promise.all([
       this.prisma.notificationOutbox.findMany({
         where: {

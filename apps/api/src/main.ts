@@ -56,6 +56,16 @@ export function configureApp(app: INestApplication) {
       persistAuthorization: true,
       displayRequestDuration: true,
     },
+    ...(process.env.VERCEL === '1'
+      ? {
+          customCssUrl:
+            'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css',
+          customJs: [
+            'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-standalone-preset.js',
+          ],
+        }
+      : {}),
   });
 }
 
@@ -69,6 +79,6 @@ async function bootstrap() {
   console.log(`[caregrid-api] OpenAPI Swagger UI at http://localhost:${port}/api/docs`);
 }
 
-if (require.main === module) {
+if (process.env.NODE_ENV !== 'test') {
   void bootstrap();
 }
