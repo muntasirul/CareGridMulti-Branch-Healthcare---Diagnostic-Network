@@ -286,16 +286,18 @@ export default function LoginPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                    Password (min 8 chars)
+                  <label className="cg-label">
+                    Password (8+ chars, Aa1@)
                   </label>
                   <input
                     type="password"
                     minLength={8}
+                    maxLength={128}
                     required
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm"
+                    className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm focus:border-clinical-600 focus:outline-none"
+                    placeholder="e.g. CareGrid@2026"
                   />
                 </div>
               </div>

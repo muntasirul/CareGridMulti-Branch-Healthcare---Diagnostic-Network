@@ -141,7 +141,7 @@ export default function BillingLedgerPage() {
         subtitle="Row-locked ACID partial payments, role-capped discounts, outstanding balances, and idempotent refunds."
       />
 
-      <Panel className="p-3.5 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <Panel className="p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 flex-wrap">
           {['', 'UNPAID', 'PARTIALLY_PAID', 'PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'].map(
             (st) => (
@@ -149,11 +149,7 @@ export default function BillingLedgerPage() {
                 key={st || 'ALL'}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 rounded text-xs font-medium ${
-                  statusFilter === st
-                    ? 'bg-clinical-600 text-white'
-                    : 'bg-slate-100 text-ink-secondary hover:bg-slate-200/70'
-                }`}
+                className={statusFilter === st ? 'cg-pill-chip-active' : 'cg-pill-chip'}
               >
                 {st ? st.replace(/_/g, ' ') : 'All Invoices'}
               </button>
@@ -164,11 +160,11 @@ export default function BillingLedgerPage() {
           value={searchQ}
           onChange={(e) => setSearchQ(e.target.value)}
           placeholder="Search invoice #, patient name, MRN…"
-          className="rounded-md border border-line-strong px-3 py-1.5 text-xs bg-white w-full sm:w-64"
+          className="rounded-full border border-line-strong px-4 py-2 text-xs bg-white w-full sm:w-64 focus:border-clinical-600 focus:outline-none"
         />
       </Panel>
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         {invoices.map((inv) => {
           const refundable = Math.max(
             0,
@@ -176,18 +172,20 @@ export default function BillingLedgerPage() {
           );
           return (
             <Panel key={inv.id} className="overflow-hidden">
-              <div className="px-5 py-3.5 bg-slate-50/80 border-b border-line flex flex-wrap items-center justify-between gap-3">
+              <div className="cg-panel-header flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-ink">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="font-mono text-sm font-semibold text-clinical-800">
                       {inv.invoiceNumber}
                     </span>
                     <StatusBadge status={inv.status} />
                     <span className="font-mono text-[11px] text-ink-muted">v{inv.version}</span>
                   </div>
-                  <p className="text-xs text-ink-secondary mt-0.5">
-                    {inv.patient?.fullName}{' '}
-                    <span className="font-mono text-clinical-700">({inv.patient?.mrn})</span> •{' '}
+                  <p className="text-xs text-ink-secondary mt-1">
+                    <strong className="font-semibold text-clinical-800">
+                      {inv.patient?.fullName}
+                    </strong>{' '}
+                    <span className="font-mono text-clinical-600">({inv.patient?.mrn})</span> •{' '}
                     {inv.branch?.name} • {formatDateTime(inv.createdAt)}
                   </p>
                 </div>
@@ -237,20 +235,18 @@ export default function BillingLedgerPage() {
 
               <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
                 {/* Line Items */}
-                <div className="lg:col-span-7 space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Billable Line Items
-                  </p>
-                  <div className="border border-line rounded-md divide-y divide-line">
+                <div className="lg:col-span-7 space-y-2.5">
+                  <p className="cg-kicker">Billable Line Items</p>
+                  <div className="border border-line rounded-xl divide-y divide-line overflow-hidden">
                     {inv.lineItems?.map((li: any) => (
-                      <div key={li.id} className="px-3 py-2 flex items-center justify-between gap-2">
+                      <div key={li.id} className="px-4 py-2.5 flex items-center justify-between gap-2">
                         <div>
-                          <span className="font-mono text-[10px] text-clinical-700 mr-1.5">
+                          <span className="font-mono text-[10px] font-semibold text-clinical-600 mr-2">
                             [{li.itemType}]
                           </span>
                           <span className="text-ink">{li.description}</span>
                         </div>
-                        <span className="font-mono font-medium tabular-nums">
+                        <span className="font-mono font-semibold text-clinical-800 tabular-nums">
                           {formatCurrency(li.lineTotal)}
                         </span>
                       </div>
@@ -260,51 +256,51 @@ export default function BillingLedgerPage() {
 
                 {/* Totals & Immutable Transaction Ledger */}
                 <div className="lg:col-span-5 space-y-3">
-                  <div className="rounded-md border border-line bg-slate-50/70 p-3 space-y-1 font-mono">
+                  <div className="rounded-xl border border-line bg-canvas p-4 space-y-1.5 font-mono">
                     <div className="flex justify-between">
                       <span className="text-ink-muted">Subtotal</span>
                       <span>{formatCurrency(inv.subtotal)}</span>
                     </div>
                     {Number(inv.discountAmount) > 0 && (
-                      <div className="flex justify-between text-amber-800">
+                      <div className="flex justify-between text-[#8A5A00]">
                         <span>Discount</span>
                         <span>- {formatCurrency(inv.discountAmount)}</span>
                       </div>
                     )}
-                    <div className="flex justify-between font-semibold text-ink border-t border-line pt-1">
+                    <div className="flex justify-between font-semibold text-clinical-800 border-t border-line pt-1.5">
                       <span>Net Total</span>
                       <span>{formatCurrency(inv.netTotal)}</span>
                     </div>
-                    <div className="flex justify-between text-emerald-700">
+                    <div className="flex justify-between text-[#1B7F55]">
                       <span>Paid</span>
                       <span>{formatCurrency(inv.paidAmount)}</span>
                     </div>
                     {Number(inv.refundedAmount) > 0 && (
-                      <div className="flex justify-between text-red-700">
+                      <div className="flex justify-between text-[#B42318]">
                         <span>Refunded</span>
                         <span>{formatCurrency(inv.refundedAmount)}</span>
                       </div>
                     )}
-                    <div className="flex justify-between font-bold text-ink border-t border-line pt-1">
+                    <div className="flex justify-between font-bold text-clinical-800 border-t border-line pt-1.5">
                       <span>Balance Due</span>
                       <span>{formatCurrency(inv.balanceDue)}</span>
                     </div>
                   </div>
 
                   {inv.transactions?.length > 0 && (
-                    <div className="space-y-1">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <div className="space-y-1.5">
+                      <p className="cg-kicker">
                         Immutable Ledger Entries ({inv.transactions.length})
                       </p>
                       {inv.transactions.map((tx: any) => (
                         <div
                           key={tx.id}
-                          className="flex items-center justify-between border border-line rounded px-2.5 py-1.5 bg-white"
+                          className="flex items-center justify-between border border-line rounded-xl px-3.5 py-2 bg-white"
                         >
                           <div>
                             <span
                               className={`font-mono font-semibold ${
-                                tx.type === 'REFUND' ? 'text-red-700' : 'text-emerald-700'
+                                tx.type === 'REFUND' ? 'text-[#B42318]' : 'text-[#1B7F55]'
                               }`}
                             >
                               {tx.type} • {tx.receiptNumber}
@@ -313,7 +309,7 @@ export default function BillingLedgerPage() {
                               {tx.method} • {tx.recordedBy?.fullName} • {formatDateTime(tx.createdAt)}
                             </p>
                           </div>
-                          <span className="font-mono font-semibold tabular-nums">
+                          <span className="font-mono font-semibold text-clinical-800 tabular-nums">
                             {tx.type === 'REFUND' ? '-' : '+'}
                             {formatCurrency(tx.amount)}
                           </span>
@@ -335,16 +331,14 @@ export default function BillingLedgerPage() {
         title={`Collect Payment — ${payingInvoice?.invoiceNumber || ''}`}
         subtitle="Uses PostgreSQL row lock (FOR UPDATE) + Idempotency-Key so partial payments never double-post."
       >
-        <form onSubmit={submitPayment} className="space-y-3.5">
-          <div className="text-xs font-mono bg-slate-50 border border-line rounded p-3 flex justify-between">
-            <span>Remaining Balance Due</span>
-            <strong>{formatCurrency(payingInvoice?.balanceDue)}</strong>
+        <form onSubmit={submitPayment} className="space-y-4">
+          <div className="text-xs font-mono bg-canvas border border-line rounded-xl p-3.5 flex justify-between">
+            <span className="text-ink-muted">Remaining Balance Due</span>
+            <strong className="text-clinical-800">{formatCurrency(payingInvoice?.balanceDue)}</strong>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">
-                Amount (BDT)
-              </label>
+              <label className="cg-label">Amount (BDT)</label>
               <input
                 type="number"
                 step="0.01"
@@ -353,15 +347,15 @@ export default function BillingLedgerPage() {
                 required
                 value={payAmount}
                 onChange={(e) => setPayAmount(e.target.value)}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm font-mono"
+                className="cg-input font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Method</label>
+              <label className="cg-label">Method</label>
               <select
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value)}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm bg-white"
+                className="cg-select w-full"
               >
                 <option value="CASH">Cash</option>
                 <option value="CARD">Card (POS)</option>
@@ -372,27 +366,23 @@ export default function BillingLedgerPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">
-              POS / Transaction Reference (Optional)
-            </label>
+            <label className="cg-label">POS / Transaction Reference (Optional)</label>
             <input
               value={payRef}
               onChange={(e) => setPayRef(e.target.value)}
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-xs font-mono"
+              className="cg-input-sm w-full font-mono"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Note (Optional)
-            </label>
+            <label className="cg-label">Note (Optional)</label>
             <input
               value={payReason}
               onChange={(e) => setPayReason(e.target.value)}
               placeholder="e.g. Partial settlement prior to report collection"
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-xs"
+              className="cg-input-sm w-full"
             />
           </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button type="button" variant="secondary" onClick={() => setPayingInvoice(null)}>
               Cancel
             </Button>
@@ -408,11 +398,9 @@ export default function BillingLedgerPage() {
         title={`Apply Discount — ${discountInvoice?.invoiceNumber || ''}`}
         subtitle="Receptionists may apply up to 15% of subtotal; Super Admins have full authority."
       >
-        <form onSubmit={submitDiscount} className="space-y-3.5">
+        <form onSubmit={submitDiscount} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Discount Amount (BDT)
-            </label>
+            <label className="cg-label">Discount Amount (BDT)</label>
             <input
               type="number"
               min={0}
@@ -420,23 +408,21 @@ export default function BillingLedgerPage() {
               required
               value={discountAmount}
               onChange={(e) => setDiscountAmount(e.target.value)}
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-sm font-mono"
+              className="cg-input font-mono"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Mandatory Discount Justification
-            </label>
+            <label className="cg-label">Mandatory Discount Justification</label>
             <input
               required
               minLength={5}
               value={discountReason}
               onChange={(e) => setDiscountReason(e.target.value)}
               placeholder="e.g. Senior citizen courtesy tier"
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+              className="cg-input"
             />
           </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button type="button" variant="secondary" onClick={() => setDiscountInvoice(null)}>
               Cancel
             </Button>
@@ -452,27 +438,25 @@ export default function BillingLedgerPage() {
         title={`Issue Refund — ${refundInvoice?.invoiceNumber || ''}`}
         subtitle="Appends an immutable REFUND ledger entry and records an executive audit entry."
       >
-        <form onSubmit={submitRefund} className="space-y-3.5">
+        <form onSubmit={submitRefund} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">
-                Refund Amount (BDT)
-              </label>
+              <label className="cg-label">Refund Amount (BDT)</label>
               <input
                 type="number"
                 min={1}
                 required
                 value={refundAmount}
                 onChange={(e) => setRefundAmount(e.target.value)}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm font-mono"
+                className="cg-input font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Method</label>
+              <label className="cg-label">Method</label>
               <select
                 value={refundMethod}
                 onChange={(e) => setRefundMethod(e.target.value)}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm bg-white"
+                className="cg-select w-full"
               >
                 <option value="CASH">Cash</option>
                 <option value="CARD">Card Reversal</option>
@@ -482,19 +466,17 @@ export default function BillingLedgerPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Mandatory Refund Reason
-            </label>
+            <label className="cg-label">Mandatory Refund Reason</label>
             <input
               required
               minLength={5}
               value={refundReason}
               onChange={(e) => setRefundReason(e.target.value)}
               placeholder="e.g. Cancelled diagnostic test prior to sample collection"
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+              className="cg-input"
             />
           </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button type="button" variant="secondary" onClick={() => setRefundInvoice(null)}>
               Cancel
             </Button>

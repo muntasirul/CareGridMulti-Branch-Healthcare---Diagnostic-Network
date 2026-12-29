@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { DoctorsService } from './doctors.service';
@@ -35,7 +35,7 @@ export class DoctorsController {
       'Create emergency doctor schedule override and atomically cascade disruption alerts + reschedule suggestions to affected patients',
   })
   async createOverride(
-    @Param('id') doctorId: string,
+    @Param('id', ParseUUIDPipe) doctorId: string,
     @Body() dto: CreateScheduleOverrideDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,

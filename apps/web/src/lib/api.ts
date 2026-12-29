@@ -4,10 +4,6 @@ export const API_BASE_URL =
 export const WS_BASE_URL =
   process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:4000';
 
-export const API_DOCS_URL = API_BASE_URL.startsWith('/')
-  ? '/api/docs'
-  : `${API_BASE_URL.replace(/\/api\/v1\/?$/, '')}/api/docs`;
-
 export class ApiClientError extends Error {
   statusCode: number;
   errorCode: string;

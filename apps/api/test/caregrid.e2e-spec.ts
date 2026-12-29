@@ -38,7 +38,7 @@ describe('CareGrid End-to-End Engineering & Concurrency Verification', () => {
       imports: [AppModule],
     }).compile();
 
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication({ bodyParser: false });
     configureApp(app);
     await app.init();
 
@@ -633,6 +633,122 @@ describe('CareGrid End-to-End Engineering & Concurrency Verification', () => {
         where: { invoiceNumber: rollbackInvoiceNumber },
       });
       expect(orphaned).toBeNull();
+    });
+  });
+
+  describe('10. Production Security & Attack-Defense Controls', () => {
+    it('enforces strict security & PHI no-cache headers and removes server fingerprinting', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/v1/branches')
+        .expect(200);
+
+      expect(res.headers['x-powered-by']).toBeUndefined();
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+      expect(res.headers['x-frame-options']).toBe('DENY');
+      expect(res.headers['content-security-policy']).toContain("default-src 'none'");
+      expect(res.headers['cache-control']).toContain('no-store');
+      expect(res.headers['strict-transport-security']).toContain('max-age=63072000');
+    });
+
+    it('blocks SQLi/malformed UUID params, mass assignment, XSS payloads, CSRF origins, weak passwords, oversized DoS bodies, and brute-force logins', async () => {
+      // 1. SQLi / malformed UUID in route param -> 400 Bad Request
+      await request(app.getHttpServer())
+        .get("/api/v1/patients/' OR 1=1--")
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(400);
+
+      // 2. Malformed branchCode probe on public kiosk -> 400
+      await request(app.getHttpServer())
+        .get('/api/v1/queue/kiosk/DHK-01;DROP')
+        .expect(400);
+
+      // 3. Mass-assignment / unexpected fields rejected by forbidNonWhitelisted -> 400
+      const massAssign = await request(app.getHttpServer())
+        .post('/api/v1/auth/register-patient')
+        .send({
+          fullName: 'Probe User',
+          email: 'probe.mass@example.com',
+          password: 'StrongPassword@2026',
+          phone: '+8801788112233',
+          dateOfBirth: '1992-01-01',
+          gender: 'Male',
+          role: 'SUPER_ADMIN',
+        })
+        .expect(400);
+      expect(massAssign.body.errorCode).toBe('VALIDATION_ERROR');
+
+      // 4. Weak password rejected on patient registration -> 400
+      const weakPw = await request(app.getHttpServer())
+        .post('/api/v1/auth/register-patient')
+        .send({
+          fullName: 'Weak Password User',
+          email: 'weak.pw@example.com',
+          password: 'password123',
+          phone: '+8801788112244',
+          dateOfBirth: '1992-01-01',
+          gender: 'Male',
+        })
+        .expect(400);
+      expect(weakPw.body.errorCode).toBe('VALIDATION_ERROR');
+
+      // 5. Stored XSS payload stripped before DB persistence while preserving clinical math ("LDL < 100")
+      const patient = await prisma.patient.findUniqueOrThrow({
+        where: { mrn: 'MRN-2026-000105' },
+      });
+      const xssRes = await request(app.getHttpServer())
+        .patch(`/api/v1/patients/${patient.id}`)
+        .set('Authorization', `Bearer ${receptionToken}`)
+        .send({
+          expectedVersion: patient.version,
+          allergies: '<script>alert("xss")</script>Penicillin <img src=x onerror=alert(1)> (LDL < 100)',
+          reason: 'XSS defense verification',
+        })
+        .expect(200);
+      expect(xssRes.body.allergies).not.toContain('<script>');
+      expect(xssRes.body.allergies).not.toContain('onerror');
+      expect(xssRes.body.allergies).toContain('Penicillin');
+      expect(xssRes.body.allergies).toContain('LDL < 100');
+
+      // 6. Cross-Site Request Forgery (CSRF) untrusted Origin & null Origin blocked with 403
+      const csrfEvil = await request(app.getHttpServer())
+        .post('/api/v1/auth/refresh')
+        .set('Origin', 'https://evil-attacker.example.com')
+        .expect(403);
+      expect(csrfEvil.body.errorCode).toBe('CSRF_ORIGIN_MISMATCH');
+
+      const csrfNull = await request(app.getHttpServer())
+        .post('/api/v1/auth/refresh')
+        .set('Origin', 'null')
+        .expect(403);
+      expect(csrfNull.body.errorCode).toBe('CSRF_ORIGIN_MISMATCH');
+
+      // 7. Oversized JSON payload (>256 KB) rejected with 413 PAYLOAD_TOO_LARGE
+      const hugeBody = { email: 'oversize@example.com', password: 'A'.repeat(300 * 1024) };
+      const dosRes = await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send(hugeBody)
+        .expect(413);
+      expect(dosRes.body.errorCode).toBe('PAYLOAD_TOO_LARGE');
+
+      // 8. Brute-force account lockout: 5 failed attempts -> 6th returns 429 ACCOUNT_TEMPORARILY_LOCKED
+      const targetEmail = 'reception.ctg@caregrid.health';
+      for (let i = 0; i < 5; i++) {
+        await request(app.getHttpServer())
+          .post('/api/v1/auth/login')
+          .send({ email: targetEmail, password: 'WrongPassword!123' })
+          .expect(401);
+      }
+      const locked = await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send({ email: targetEmail, password: 'CareGrid@2026' })
+        .expect(429);
+      expect(locked.body.errorCode).toBe('ACCOUNT_TEMPORARILY_LOCKED');
+
+      // Confirm security lockout was recorded in immutable AuditLog
+      const lockAudit = await prisma.auditLog.findFirst({
+        where: { action: 'AUTH_BRUTE_FORCE_LOCKED' },
+      });
+      expect(lockAudit).not.toBeNull();
     });
   });
 });

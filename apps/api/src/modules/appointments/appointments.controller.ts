@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -65,7 +66,7 @@ export class AppointmentsController {
   @Patch(':id/reschedule')
   @ApiOperation({ summary: 'Reschedule an appointment (supports recovering DISRUPTED bookings with OCC check)' })
   async reschedule(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RescheduleAppointmentDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,
@@ -76,7 +77,7 @@ export class AppointmentsController {
   @Patch(':id/cancel')
   @ApiOperation({ summary: 'Cancel an appointment and immediately release slot availability (OCC guarded)' })
   async cancel(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CancelAppointmentDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,
@@ -91,7 +92,7 @@ export class AppointmentsController {
       'Record physician consultation diagnosis, prescription summary, and follow-up date (notifies patient)',
   })
   async saveClinicalNotes(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SaveClinicalNotesDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,

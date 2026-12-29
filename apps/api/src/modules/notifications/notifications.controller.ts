@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { NotificationStatus, UserRole } from '@prisma/client';
 import { NotificationsService } from './notifications.service';
@@ -33,7 +33,7 @@ export class NotificationsController {
   @Roles(UserRole.SUPER_ADMIN)
   @ApiOperation({ summary: 'Retry a dead-letter FAILED notification outbox entry immediately' })
   async retry(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,
   ) {

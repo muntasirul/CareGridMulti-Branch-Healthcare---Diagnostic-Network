@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { CareGridLogo } from '@/components/brand-mark';
 import { HomeClinicalSearch } from '@/components/home-clinical-search';
-import { API_DOCS_URL } from '@/lib/api';
 
 const CAMPUSES = [
   {
@@ -64,14 +63,6 @@ export default function HomePage() {
             <Link href="/kiosk/DHK-01" className="hover:text-clinical-600 transition-colors">
               Live Queue Boards
             </Link>
-            <a
-              href={API_DOCS_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-clinical-600 transition-colors"
-            >
-              OpenAPI Docs
-            </a>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -353,7 +344,7 @@ export default function HomePage() {
 
           <div className="space-y-2.5 text-xs">
             <p className="font-semibold uppercase tracking-wider text-white">
-              Displays &amp; Engineering
+              Waiting-Room Displays
             </p>
             <ul className="space-y-2 text-blue-200/90">
               <li>
@@ -367,14 +358,9 @@ export default function HomePage() {
                 </Link>
               </li>
               <li>
-                <a
-                  href={API_DOCS_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white hover:underline"
-                >
-                  OpenAPI 3.0 / Swagger Reference
-                </a>
+                <Link href="/kiosk/SYL-01" className="hover:text-white hover:underline">
+                  Sylhet Green Waiting TV (SYL-01)
+                </Link>
               </li>
             </ul>
           </div>

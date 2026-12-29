@@ -226,11 +226,7 @@ export default function AdminExecutivePage() {
         <button
           type="button"
           onClick={() => setTab('analytics')}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 ${
-            tab === 'analytics'
-              ? 'border-clinical-600 text-clinical-700'
-              : 'border-transparent text-ink-muted hover:text-ink'
-          }`}
+          className={tab === 'analytics' ? 'cg-tab-active' : 'cg-tab'}
         >
           <BarChart3 className="h-4 w-4" />
           Branch Analytics
@@ -238,11 +234,7 @@ export default function AdminExecutivePage() {
         <button
           type="button"
           onClick={() => setTab('audit')}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 ${
-            tab === 'audit'
-              ? 'border-clinical-600 text-clinical-700'
-              : 'border-transparent text-ink-muted hover:text-ink'
-          }`}
+          className={tab === 'audit' ? 'cg-tab-active' : 'cg-tab'}
         >
           <FileClock className="h-4 w-4" />
           Immutable Audit Trail ({auditLogs.length})
@@ -251,11 +243,7 @@ export default function AdminExecutivePage() {
           <button
             type="button"
             onClick={() => setTab('outbox')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 ${
-              tab === 'outbox'
-                ? 'border-clinical-600 text-clinical-700'
-                : 'border-transparent text-ink-muted hover:text-ink'
-            }`}
+            className={tab === 'outbox' ? 'cg-tab-active' : 'cg-tab'}
           >
             <BellRing className="h-4 w-4" />
             Notification Outbox ({outboxData.summary.FAILED} Failed)
@@ -295,34 +283,35 @@ export default function AdminExecutivePage() {
 
           {/* Branch Financial Comparison Chart */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <Panel className="lg:col-span-7 p-5">
-              <h2 className="text-sm font-semibold text-ink mb-1">
+            <Panel className="lg:col-span-7 p-6">
+              <h2 className="font-serif text-lg font-semibold text-clinical-800 mb-1">
                 Branch-Wise Financial Performance (BDT)
               </h2>
-              <p className="text-xs text-ink-muted mb-4">
+              <p className="text-xs text-ink-muted mb-5">
                 Live SQL aggregation of net billed charges, net cash/card collections, and unpaid receivables.
               </p>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={overview.branchBreakdown}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="branchCode" tick={{ fontSize: 12, fill: '#334155' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <XAxis dataKey="branchCode" tick={{ fontSize: 12, fill: '#012D61' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#5B6775' }} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#FFFFFF',
-                        borderColor: '#CBD5E1',
+                        borderColor: '#E1E6EC',
+                        borderRadius: '12px',
                         fontSize: '12px',
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey="netBilled" name="Net Billed" fill="#0057B8" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="netCollected" name="Net Collected" fill="#1B7F55" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="netBilled" name="Net Billed" fill="#0057B8" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="netCollected" name="Net Collected" fill="#1B7F55" radius={[6, 6, 0, 0]} />
                     <Bar
                       dataKey="outstandingReceivables"
                       name="Receivables"
                       fill="#D97706"
-                      radius={[4, 4, 0, 0]}
+                      radius={[6, 6, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -331,32 +320,34 @@ export default function AdminExecutivePage() {
 
             {/* Doctor Utilization */}
             <Panel className="lg:col-span-5 overflow-hidden">
-              <div className="px-5 py-3.5 bg-slate-50/70 border-b border-line">
-                <h2 className="text-sm font-semibold text-ink">Doctor Utilization</h2>
+              <div className="cg-panel-header">
+                <h2 className="font-serif text-base font-semibold text-clinical-800">
+                  Doctor Utilization
+                </h2>
               </div>
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-line text-[10px] uppercase text-ink-muted">
-                    <th className="px-4 py-2.5">Physician</th>
-                    <th className="px-4 py-2.5 text-right">Bookings</th>
-                    <th className="px-4 py-2.5 text-right">Done</th>
-                    <th className="px-4 py-2.5 text-right">Disrupted</th>
+                  <tr className="cg-table-head">
+                    <th className="px-5 py-3">Physician</th>
+                    <th className="px-4 py-3 text-right">Bookings</th>
+                    <th className="px-4 py-3 text-right">Done</th>
+                    <th className="px-4 py-3 text-right">Disrupted</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {overview.doctorUtilization.map((d: any) => (
-                    <tr key={d.doctorId}>
-                      <td className="px-4 py-2.5">
-                        <p className="font-medium text-ink">{d.doctorName}</p>
+                    <tr key={d.doctorId} className="cg-table-row">
+                      <td className="px-5 py-3">
+                        <p className="font-semibold text-clinical-800">{d.doctorName}</p>
                         <p className="text-[11px] text-ink-muted">{d.specialty}</p>
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums">
                         {d.totalBookings}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-emerald-700">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#1B7F55]">
                         {d.completed}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-red-700">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#B42318]">
                         {d.disrupted}
                       </td>
                     </tr>
@@ -368,51 +359,53 @@ export default function AdminExecutivePage() {
 
           {/* Branch Operational Matrix */}
           <Panel className="overflow-hidden">
-            <div className="px-5 py-3.5 bg-slate-50/70 border-b border-line">
-              <h2 className="text-sm font-semibold text-ink">Branch-Wise Operational Scorecard</h2>
+            <div className="cg-panel-header">
+              <h2 className="font-serif text-base font-semibold text-clinical-800">
+                Branch-Wise Operational Scorecard
+              </h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-line text-[10px] uppercase text-ink-muted">
-                    <th className="px-4 py-3">Branch</th>
-                    <th className="px-4 py-3 text-right">Appointments</th>
-                    <th className="px-4 py-3 text-right">Live Queue</th>
-                    <th className="px-4 py-3 text-right">Pending Labs</th>
-                    <th className="px-4 py-3 text-right">Published Labs</th>
-                    <th className="px-4 py-3 text-right">Net Billed</th>
-                    <th className="px-4 py-3 text-right">Net Collected</th>
-                    <th className="px-4 py-3 text-right">Receivables</th>
+                  <tr className="cg-table-head">
+                    <th className="px-5 py-3.5">Branch</th>
+                    <th className="px-4 py-3.5 text-right">Appointments</th>
+                    <th className="px-4 py-3.5 text-right">Live Queue</th>
+                    <th className="px-4 py-3.5 text-right">Pending Labs</th>
+                    <th className="px-4 py-3.5 text-right">Published Labs</th>
+                    <th className="px-4 py-3.5 text-right">Net Billed</th>
+                    <th className="px-4 py-3.5 text-right">Net Collected</th>
+                    <th className="px-5 py-3.5 text-right">Receivables</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {overview.branchBreakdown.map((b: any) => (
-                    <tr key={b.branchId} className="hover:bg-slate-50/60">
-                      <td className="px-4 py-3">
-                        <span className="font-mono font-semibold text-clinical-700 mr-1.5">
+                    <tr key={b.branchId} className="cg-table-row">
+                      <td className="px-5 py-3.5">
+                        <span className="font-mono font-semibold text-clinical-600 mr-1.5">
                           {b.branchCode}
                         </span>
-                        <span className="font-medium text-ink">{b.branchName}</span>
+                        <span className="font-semibold text-clinical-800">{b.branchName}</span>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums">
                         {b.appointmentsTotal}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums">
                         {b.liveQueueActive}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-700">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#8A5A00]">
                         {b.labPending}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-700">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#1B7F55]">
                         {b.labPublished}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums">
                         {formatCurrency(b.netBilled)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-700 font-semibold">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#1B7F55] font-semibold">
                         {formatCurrency(b.netCollected)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-800">
+                      <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#8A5A00]">
                         {formatCurrency(b.outstandingReceivables)}
                       </td>
                     </tr>
@@ -427,7 +420,7 @@ export default function AdminExecutivePage() {
       {/* TAB 2: Immutable Audit Log Inspector */}
       {tab === 'audit' && (
         <div className="space-y-4">
-          <Panel className="p-3.5 flex items-center justify-between gap-3">
+          <Panel className="p-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-ink-muted">
               Append-only compliance record capturing actor, role, reason, correlation ID, and exact
               Before/After JSON state.
@@ -436,7 +429,7 @@ export default function AdminExecutivePage() {
               value={auditSearch}
               onChange={(e) => setAuditSearch(e.target.value)}
               placeholder="Filter actor, action, reason…"
-              className="rounded-md border border-line-strong px-3 py-1.5 text-xs bg-white w-64"
+              className="rounded-full border border-line-strong px-4 py-2 text-xs bg-white w-full sm:w-64 focus:border-clinical-600 focus:outline-none"
             />
           </Panel>
 
@@ -444,35 +437,35 @@ export default function AdminExecutivePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-line bg-slate-50/70 text-[10px] uppercase text-ink-muted">
-                    <th className="px-4 py-3">Timestamp</th>
-                    <th className="px-4 py-3">Actor & Role</th>
-                    <th className="px-4 py-3">Action</th>
-                    <th className="px-4 py-3">Entity</th>
-                    <th className="px-4 py-3">Reason / Notes</th>
-                    <th className="px-4 py-3 text-right">Diff</th>
+                  <tr className="cg-table-head">
+                    <th className="px-5 py-3.5">Timestamp</th>
+                    <th className="px-5 py-3.5">Actor &amp; Role</th>
+                    <th className="px-5 py-3.5">Action</th>
+                    <th className="px-5 py-3.5">Entity</th>
+                    <th className="px-5 py-3.5">Reason / Notes</th>
+                    <th className="px-5 py-3.5 text-right">Diff</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {auditLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50/60">
-                      <td className="px-4 py-3 font-mono whitespace-nowrap text-ink-muted">
+                    <tr key={log.id} className="cg-table-row">
+                      <td className="px-5 py-3.5 font-mono whitespace-nowrap text-ink-muted">
                         {formatDateTime(log.createdAt)}
                       </td>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-ink">{log.actorName}</p>
+                      <td className="px-5 py-3.5">
+                        <p className="font-semibold text-clinical-800">{log.actorName}</p>
                         <p className="font-mono text-[10px] text-ink-muted">{log.actorRole}</p>
                       </td>
-                      <td className="px-4 py-3 font-mono font-medium text-clinical-700">
+                      <td className="px-5 py-3.5 font-mono font-semibold text-clinical-600">
                         {log.action}
                       </td>
-                      <td className="px-4 py-3 font-mono text-ink-secondary">
+                      <td className="px-5 py-3.5 font-mono text-ink-secondary">
                         {log.entityType}
                       </td>
-                      <td className="px-4 py-3 text-ink-secondary max-w-xs truncate">
+                      <td className="px-5 py-3.5 text-ink-secondary max-w-xs truncate">
                         {log.reason || '—'}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-3.5 text-right">
                         <Button
                           size="sm"
                           variant="secondary"
@@ -493,7 +486,7 @@ export default function AdminExecutivePage() {
       {/* TAB 3: Transactional Outbox Monitor */}
       {tab === 'outbox' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <MetricCard label="Delivered (SENT)" value={outboxData.summary.SENT} tone="success" />
             <MetricCard label="Queued (PENDING)" value={outboxData.summary.PENDING} tone="warning" />
             <MetricCard
@@ -509,7 +502,7 @@ export default function AdminExecutivePage() {
               <code className="font-mono">FOR UPDATE SKIP LOCKED</code> with exponential backoff.
             </p>
             <Button size="sm" variant="secondary" onClick={() => void handleSimulateOutage()}>
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-700" />
+              <ShieldAlert className="h-3.5 w-3.5 text-[#8A5A00]" />
               Simulate SMS Gateway Failure
             </Button>
           </Panel>
@@ -518,39 +511,39 @@ export default function AdminExecutivePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-line bg-slate-50/70 text-[10px] uppercase text-ink-muted">
-                    <th className="px-4 py-3">Channel / Event</th>
-                    <th className="px-4 py-3">Title & Message</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Attempts / Error</th>
-                    <th className="px-4 py-3 text-right">Recovery</th>
+                  <tr className="cg-table-head">
+                    <th className="px-5 py-3.5">Channel / Event</th>
+                    <th className="px-5 py-3.5">Title &amp; Message</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5">Attempts / Error</th>
+                    <th className="px-5 py-3.5 text-right">Recovery</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {outboxData.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/60 align-top">
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="font-mono font-semibold text-clinical-700">
+                    <tr key={item.id} className="cg-table-row align-top">
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <span className="font-mono font-semibold text-clinical-600">
                           {item.channel}
                         </span>
                         <p className="font-mono text-[10px] text-ink-muted">{item.eventType}</p>
                       </td>
-                      <td className="px-4 py-3 max-w-md">
-                        <p className="font-semibold text-ink">{item.title}</p>
+                      <td className="px-5 py-3.5 max-w-md">
+                        <p className="font-semibold text-clinical-800">{item.title}</p>
                         <p className="text-ink-secondary mt-0.5">{item.body}</p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td className="px-4 py-3 font-mono text-[11px]">
+                      <td className="px-5 py-3.5 font-mono text-[11px]">
                         <p>
                           {item.attempts} / {item.maxAttempts} attempts
                         </p>
                         {item.lastError && (
-                          <p className="text-red-700 mt-0.5 max-w-xs">{item.lastError}</p>
+                          <p className="text-[#B42318] mt-0.5 max-w-xs">{item.lastError}</p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-3.5 text-right">
                         {item.status === 'FAILED' && (
                           <Button size="sm" onClick={() => void handleRetryOutbox(item.id)}>
                             <RefreshCw className="h-3.5 w-3.5" />
@@ -582,25 +575,23 @@ export default function AdminExecutivePage() {
         {selectedAudit && (
           <div className="space-y-4 text-xs">
             {selectedAudit.reason && (
-              <div className="rounded border border-line bg-slate-50 px-3 py-2">
+              <div className="rounded-xl border border-line bg-canvas px-4 py-2.5">
                 <span className="font-semibold text-ink-muted uppercase text-[10px]">Reason: </span>
                 <span className="text-ink">{selectedAudit.reason}</span>
               </div>
             )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-                  Before State
-                </p>
-                <pre className="rounded-md border border-line bg-slate-50 p-3 font-mono text-[11px] overflow-x-auto max-h-72">
+                <p className="cg-kicker mb-1.5">Before State</p>
+                <pre className="rounded-xl border border-line bg-canvas p-3.5 font-mono text-[11px] overflow-x-auto max-h-72">
                   {JSON.stringify(selectedAudit.beforeJson ?? null, null, 2)}
                 </pre>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-clinical-700 mb-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-clinical-600 mb-1.5">
                   After State
                 </p>
-                <pre className="rounded-md border border-clinical-200 bg-clinical-50/40 p-3 font-mono text-[11px] overflow-x-auto max-h-72">
+                <pre className="rounded-xl border border-clinical-200 bg-clinical-50/40 p-3.5 font-mono text-[11px] overflow-x-auto max-h-72">
                   {JSON.stringify(selectedAudit.afterJson ?? null, null, 2)}
                 </pre>
               </div>

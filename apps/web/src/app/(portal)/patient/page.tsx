@@ -234,14 +234,14 @@ export default function PatientPortalPage() {
 
       {/* Disrupted Appointments Urgent Action Banner */}
       {disruptedApts.length > 0 && (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50/90 p-4 space-y-3">
+        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50/90 p-5 space-y-3.5 shadow-panel">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-red-700 mt-0.5 shrink-0" />
+            <AlertTriangle className="h-5 w-5 text-[#B42318] mt-0.5 shrink-0" />
             <div className="flex-1">
-              <h2 className="text-sm font-semibold text-red-950">
+              <h2 className="font-serif text-base font-semibold text-red-950">
                 Action Required: Doctor Schedule Disruption ({disruptedApts.length})
               </h2>
-              <p className="text-xs text-red-900 mt-0.5">
+              <p className="text-xs text-red-900 mt-0.5 leading-relaxed">
                 Your doctor updated their schedule unexpectedly. Select any suggested alternative slot
                 below for instant 1-click rebooking—no phone call needed.
               </p>
@@ -251,15 +251,15 @@ export default function PatientPortalPage() {
           {disruptedApts.map((apt) => (
             <div
               key={apt.id}
-              className="rounded-md bg-white border border-red-200 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3"
+              className="rounded-xl bg-white border border-red-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
             >
               <div>
-                <p className="text-sm font-semibold text-ink">
+                <p className="text-sm font-semibold text-clinical-800">
                   {apt.doctor?.user?.fullName} • {apt.branch?.name}
                 </p>
                 <p className="text-xs text-ink-muted mt-0.5">
                   Original slot: <span className="font-mono">{formatDateTime(apt.slotStart)}</span> •
-                  Reason: <span className="text-red-800 font-medium">{apt.disruptedReason}</span>
+                  Reason: <span className="text-[#B42318] font-medium">{apt.disruptedReason}</span>
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -285,7 +285,7 @@ export default function PatientPortalPage() {
           {myQueues.map((q) => (
             <div
               key={q.entryId}
-              className={`rounded-lg border p-5 shadow-panel ${
+              className={`rounded-2xl border p-5 sm:p-6 shadow-panel ${
                 q.status === 'CALLED'
                   ? 'border-clinical-600 bg-clinical-50'
                   : 'border-line bg-surface'
@@ -293,7 +293,7 @@ export default function PatientPortalPage() {
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="rounded-2xl bg-clinical-800 text-white px-5 py-3.5 text-center min-w-[112px]">
+                  <div className="rounded-2xl bg-clinical-800 text-white px-5 py-3.5 text-center min-w-[116px]">
                     <p className="text-[10px] uppercase tracking-wider text-blue-200">
                       Your Token
                     </p>
@@ -302,15 +302,17 @@ export default function PatientPortalPage() {
                     </p>
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <StatusBadge status={q.status} />
-                      <span className="text-xs font-mono text-clinical-700 font-medium">
+                      <span className="text-xs font-mono text-clinical-600 font-medium">
                         {q.roomNumber} • {q.branchName}
                       </span>
                     </div>
-                    <h2 className="text-base font-semibold text-ink mt-1">
+                    <h2 className="font-serif text-lg font-semibold text-clinical-800 mt-1">
                       {q.doctorName}{' '}
-                      <span className="text-xs font-normal text-ink-muted">({q.specialty})</span>
+                      <span className="font-sans text-xs font-normal text-ink-muted">
+                        ({q.specialty})
+                      </span>
                     </h2>
                     {q.status === 'CALLED' ? (
                       <p className="text-sm font-semibold text-clinical-800 mt-1">
@@ -326,20 +328,20 @@ export default function PatientPortalPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:min-w-[240px]">
-                  <div className="rounded-md border border-line bg-white px-3.5 py-2.5">
-                    <p className="text-[10px] uppercase tracking-wider text-ink-muted font-medium">
+                <div className="grid grid-cols-2 gap-3 sm:min-w-[250px]">
+                  <div className="rounded-xl border border-line bg-canvas px-4 py-3">
+                    <p className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">
                       Patients Ahead
                     </p>
-                    <p className="font-mono text-2xl font-semibold text-ink tabular-nums mt-0.5">
+                    <p className="font-mono text-2xl font-semibold text-clinical-800 tabular-nums mt-0.5">
                       {q.patientsAhead}
                     </p>
                   </div>
-                  <div className="rounded-md border border-line bg-white px-3.5 py-2.5">
-                    <p className="text-[10px] uppercase tracking-wider text-ink-muted font-medium">
+                  <div className="rounded-xl border border-line bg-canvas px-4 py-3">
+                    <p className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">
                       Estimated Wait
                     </p>
-                    <p className="font-mono text-2xl font-semibold text-clinical-700 tabular-nums mt-0.5">
+                    <p className="font-mono text-2xl font-semibold text-clinical-600 tabular-nums mt-0.5">
                       ~{q.estimatedWaitMinutes}m
                     </p>
                   </div>
@@ -365,11 +367,7 @@ export default function PatientPortalPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                active
-                  ? 'border-clinical-600 text-clinical-700'
-                  : 'border-transparent text-ink-muted hover:text-ink'
-              }`}
+              className={active ? 'cg-tab-active' : 'cg-tab'}
             >
               <Icon className="h-4 w-4" />
               {tab.label}
@@ -384,33 +382,33 @@ export default function PatientPortalPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-line bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  <th className="px-4 py-3">Code</th>
-                  <th className="px-4 py-3">Doctor & Specialty</th>
-                  <th className="px-4 py-3">Branch</th>
-                  <th className="px-4 py-3">Slot Time</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                <tr className="cg-table-head">
+                  <th className="px-5 py-3.5">Code</th>
+                  <th className="px-5 py-3.5">Doctor &amp; Specialty</th>
+                  <th className="px-5 py-3.5">Branch</th>
+                  <th className="px-5 py-3.5">Slot Time</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line text-sm">
                 {appointments.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-ink-muted">
+                    <td colSpan={6} className="px-5 py-10 text-center text-ink-muted">
                       No appointments scheduled yet. Click &ldquo;Book Appointment&rdquo; to find a specialist.
                     </td>
                   </tr>
                 ) : (
                   appointments.map((apt) => (
-                    <tr key={apt.id} className="hover:bg-slate-50/60">
-                      <td className="px-4 py-3 font-mono text-xs font-medium text-ink">
+                    <tr key={apt.id} className="cg-table-row">
+                      <td className="px-5 py-4 font-mono text-xs font-semibold text-clinical-800">
                         {apt.appointmentCode}
                       </td>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-ink">{apt.doctor?.user?.fullName}</p>
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-clinical-800">{apt.doctor?.user?.fullName}</p>
                         <p className="text-xs text-ink-muted">{apt.doctor?.specialty}</p>
                         {apt.notes && (
-                          <div className="mt-2 rounded-lg border border-clinical-200 bg-clinical-50/70 px-2.5 py-1.5 text-[11px] text-clinical-800 whitespace-pre-line">
+                          <div className="mt-2 rounded-xl border border-clinical-200 bg-clinical-50/70 px-3 py-2 text-[11px] text-clinical-800 whitespace-pre-line">
                             <span className="font-semibold block text-[10px] uppercase tracking-wider text-clinical-600 mb-0.5">
                               Physician Summary &amp; Follow-Up
                             </span>
@@ -418,19 +416,19 @@ export default function PatientPortalPage() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-ink-secondary">
-                        <span className="font-mono text-clinical-700 mr-1.5">
+                      <td className="px-5 py-4 text-xs text-ink-secondary">
+                        <span className="font-mono text-clinical-600 font-semibold mr-1.5">
                           {apt.branch?.code}
                         </span>
                         {apt.branch?.name}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs tabular-nums">
+                      <td className="px-5 py-4 font-mono text-xs tabular-nums">
                         {formatDateTime(apt.slotStart)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         <StatusBadge status={apt.status} />
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-4 text-right">
                         {apt.status === 'BOOKED' && (
                           <Button
                             size="sm"
@@ -453,20 +451,20 @@ export default function PatientPortalPage() {
       {/* Tab 2: Find Doctors & Concurrency-Safe Slot Booking */}
       {activeTab === 'book' && (
         <div className="space-y-5">
-          <Panel className="p-4 flex flex-col sm:flex-row gap-3">
+          <Panel className="p-4 sm:p-5 flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
-              <Search className="h-4 w-4 text-ink-muted absolute left-3 top-2.5" />
+              <Search className="h-4 w-4 text-clinical-600 absolute left-4 top-3" />
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search doctor name or specialty (e.g., Cardiology, Pediatrics)…"
-                className="w-full rounded-md border border-line-strong pl-9 pr-3 py-2 text-sm bg-white"
+                className="w-full rounded-full border border-line-strong pl-10 pr-4 py-2.5 text-sm bg-white focus:border-clinical-600 focus:outline-none"
               />
             </div>
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-md border border-line-strong px-3 py-2 text-sm bg-white"
+              className="cg-select-pill"
             >
               <option value="">All Branches</option>
               {branches.map((b) => (
@@ -479,7 +477,7 @@ export default function PatientPortalPage() {
               type="date"
               value={slotDate}
               onChange={(e) => setSlotDate(e.target.value)}
-              className="rounded-md border border-line-strong px-3 py-2 text-sm font-mono bg-white"
+              className="cg-select-pill font-mono"
             />
           </Panel>
 
@@ -488,12 +486,14 @@ export default function PatientPortalPage() {
           ) : (
             <div className="space-y-4">
               {doctors.map((doc) => (
-                <Panel key={doc.id} className="p-5 space-y-4">
+                <Panel key={doc.id} className="p-5 sm:p-6 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-base font-semibold text-ink">{doc.fullName}</h3>
-                        <span className="text-xs px-2 py-0.5 rounded bg-clinical-50 text-clinical-800 border border-clinical-200 font-medium">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <h3 className="font-serif text-lg font-semibold text-clinical-800">
+                          {doc.fullName}
+                        </h3>
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-clinical-50 text-clinical-700 border border-clinical-200 font-medium">
                           {doc.specialty}
                         </span>
                       </div>
@@ -501,23 +501,26 @@ export default function PatientPortalPage() {
                         {doc.qualifications} • {doc.bmdcNumber}
                       </p>
                       <p className="text-xs text-ink-secondary mt-1.5 flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-ink-muted" />
+                        <MapPin className="h-3.5 w-3.5 text-clinical-600 shrink-0" />
                         {doc.branches.map((b: any) => `${b.name} (${b.code})`).join(' • ')}
                       </p>
                     </div>
                     <div className="sm:text-right">
-                      <p className="font-mono text-base font-semibold text-ink tabular-nums">
+                      <p className="font-mono text-base font-semibold text-clinical-800 tabular-nums">
                         {formatCurrency(doc.consultationFee)}
                       </p>
                       <p className="text-xs text-ink-muted">
-                        Avg consult: {doc.avgConsultMinutes} min • {doc.availableSlotCount} slots open
+                        Avg consult: {doc.avgConsultMinutes} min •{' '}
+                        <span className="text-[#1B7F55] font-medium">
+                          {doc.availableSlotCount} slots open
+                        </span>
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-line">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-2.5 flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5" />
+                  <div className="pt-3.5 border-t border-line">
+                    <p className="cg-kicker mb-3 flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-clinical-600" />
                       Live Slots for {doc.date}
                     </p>
                     {doc.slots.length === 0 ? (
@@ -525,7 +528,7 @@ export default function PatientPortalPage() {
                         No scheduled chambers on this date for the selected branch.
                       </p>
                     ) : (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
                         {doc.slots.slice(0, 18).map((slot: any) => (
                           <button
                             key={`${slot.branchId}-${slot.start}`}
@@ -533,16 +536,16 @@ export default function PatientPortalPage() {
                             disabled={!slot.available}
                             title={slot.unavailableReason || `${slot.branchName} • ${slot.roomNumber}`}
                             onClick={() => setSelectedBooking({ doctor: doc, slot })}
-                            className={`rounded-md border px-2.5 py-2 text-left transition-colors ${
+                            className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
                               slot.available
                                 ? 'border-line-strong bg-white hover:border-clinical-600 hover:bg-clinical-50'
-                                : 'border-line bg-slate-100 text-ink-muted opacity-60 cursor-not-allowed line-through'
+                                : 'border-line bg-canvas text-ink-muted opacity-60 cursor-not-allowed line-through'
                             }`}
                           >
-                            <p className="font-mono text-xs font-semibold tabular-nums">
+                            <p className="font-mono text-xs font-semibold text-clinical-800 tabular-nums">
                               {formatTime(slot.start)}
                             </p>
-                            <p className="text-[10px] text-ink-muted truncate">
+                            <p className="text-[10px] text-ink-muted truncate mt-0.5">
                               {slot.branchCode} • {slot.roomNumber}
                             </p>
                           </button>
@@ -563,45 +566,45 @@ export default function PatientPortalPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-line bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  <th className="px-4 py-3">Order / Accession</th>
-                  <th className="px-4 py-3">Branch</th>
-                  <th className="px-4 py-3">Tests</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Verified By</th>
-                  <th className="px-4 py-3 text-right">Official Report</th>
+                <tr className="cg-table-head">
+                  <th className="px-5 py-3.5">Order / Accession</th>
+                  <th className="px-5 py-3.5">Branch</th>
+                  <th className="px-5 py-3.5">Tests</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Verified By</th>
+                  <th className="px-5 py-3.5 text-right">Official Report</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line text-sm">
                 {orders.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-ink-muted">
+                    <td colSpan={6} className="px-5 py-10 text-center text-ink-muted">
                       No diagnostic reports on file.
                     </td>
                   </tr>
                 ) : (
                   orders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-slate-50/60">
-                      <td className="px-4 py-3">
-                        <p className="font-mono text-xs font-semibold text-ink">{ord.orderCode}</p>
+                    <tr key={ord.id} className="cg-table-row">
+                      <td className="px-5 py-4">
+                        <p className="font-mono text-xs font-semibold text-clinical-800">{ord.orderCode}</p>
                         <p className="font-mono text-[11px] text-ink-muted">
                           {ord.accessionNumber || 'Awaiting sample'}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-ink-secondary">
-                        <span className="font-mono text-clinical-700 mr-1.5">{ord.branch?.code}</span>
+                      <td className="px-5 py-4 text-xs text-ink-secondary">
+                        <span className="font-mono text-clinical-600 font-semibold mr-1.5">{ord.branch?.code}</span>
                         {ord.branch?.name}
                       </td>
-                      <td className="px-4 py-3 text-xs text-ink">
+                      <td className="px-5 py-4 text-xs text-ink">
                         {ord.items?.map((i: any) => i.test?.name).join(', ')}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         <StatusBadge status={ord.status} />
                       </td>
-                      <td className="px-4 py-3 text-xs text-ink-secondary">
+                      <td className="px-5 py-4 text-xs text-ink-secondary">
                         {ord.reviewedBy?.fullName || 'Pending pathologist'}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-4 text-right">
                         {ord.status === 'APPROVED_PUBLISHED' ? (
                           <div className="inline-flex items-center gap-2">
                             <Button
@@ -637,36 +640,36 @@ export default function PatientPortalPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-line bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  <th className="px-4 py-3">Invoice</th>
-                  <th className="px-4 py-3">Branch</th>
-                  <th className="px-4 py-3">Items</th>
-                  <th className="px-4 py-3 text-right">Net Total</th>
-                  <th className="px-4 py-3 text-right">Paid</th>
-                  <th className="px-4 py-3 text-right">Balance Due</th>
-                  <th className="px-4 py-3">Status</th>
+                <tr className="cg-table-head">
+                  <th className="px-5 py-3.5">Invoice</th>
+                  <th className="px-5 py-3.5">Branch</th>
+                  <th className="px-5 py-3.5">Items</th>
+                  <th className="px-5 py-3.5 text-right">Net Total</th>
+                  <th className="px-5 py-3.5 text-right">Paid</th>
+                  <th className="px-5 py-3.5 text-right">Balance Due</th>
+                  <th className="px-5 py-3.5">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line text-sm">
                 {invoices.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">
+                  <tr key={inv.id} className="cg-table-row">
+                    <td className="px-5 py-4 font-mono text-xs font-semibold text-clinical-800">
                       {inv.invoiceNumber}
                     </td>
-                    <td className="px-4 py-3 text-xs text-ink-secondary">{inv.branch?.name}</td>
-                    <td className="px-4 py-3 text-xs text-ink">
+                    <td className="px-5 py-4 text-xs text-ink-secondary">{inv.branch?.name}</td>
+                    <td className="px-5 py-4 text-xs text-ink">
                       {inv.lineItems?.map((l: any) => l.description).join('; ')}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">
+                    <td className="px-5 py-4 text-right font-mono text-xs tabular-nums">
                       {formatCurrency(inv.netTotal)}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-emerald-700">
+                    <td className="px-5 py-4 text-right font-mono text-xs tabular-nums text-[#1B7F55]">
                       {formatCurrency(inv.paidAmount)}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs tabular-nums font-semibold">
+                    <td className="px-5 py-4 text-right font-mono text-xs tabular-nums font-semibold text-clinical-800">
                       {formatCurrency(inv.balanceDue)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <StatusBadge status={inv.status} />
                     </td>
                   </tr>
@@ -686,34 +689,34 @@ export default function PatientPortalPage() {
       >
         {selectedBooking && (
           <div className="space-y-4">
-            <div className="rounded-md border border-line bg-slate-50 p-3.5 text-xs space-y-1">
-              <p className="font-semibold text-sm text-ink">{selectedBooking.doctor.fullName}</p>
+            <div className="rounded-xl border border-line bg-canvas p-4 text-xs space-y-1">
+              <p className="font-serif font-semibold text-base text-clinical-800">
+                {selectedBooking.doctor.fullName}
+              </p>
               <p className="text-ink-secondary">{selectedBooking.doctor.specialty}</p>
-              <p className="font-mono text-clinical-700">
+              <p className="font-mono text-clinical-600">
                 {selectedBooking.slot.branchName} • {selectedBooking.slot.roomNumber}
               </p>
               <p className="font-mono text-ink">
                 {formatDateTime(selectedBooking.slot.start)} –{' '}
                 {formatTime(selectedBooking.slot.end)}
               </p>
-              <p className="font-mono font-semibold text-ink pt-1">
+              <p className="font-mono font-semibold text-clinical-800 pt-1">
                 Consultation Fee: {formatCurrency(selectedBooking.doctor.consultationFee)}
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">
-                Reason for Visit (Optional)
-              </label>
+              <label className="cg-label">Reason for Visit (Optional)</label>
               <input
                 value={visitReason}
                 onChange={(e) => setVisitReason(e.target.value)}
                 placeholder="e.g. Follow-up blood pressure & lab review"
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+                className="cg-input"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line">
               <Button variant="secondary" onClick={() => setSelectedBooking(null)}>
                 Cancel
               </Button>
@@ -740,33 +743,33 @@ export default function PatientPortalPage() {
         {viewingOrder && (
           <div className="space-y-4">
             {viewingOrder.items?.map((item: any) => (
-              <div key={item.id} className="border border-line rounded-md overflow-hidden">
-                <div className="px-4 py-2.5 bg-slate-50 border-b border-line flex items-center justify-between">
-                  <span className="text-xs font-semibold text-ink">
+              <div key={item.id} className="border border-line rounded-xl overflow-hidden">
+                <div className="px-4 py-3 bg-canvas border-b border-line flex items-center justify-between">
+                  <span className="text-xs font-semibold text-clinical-800">
                     {item.test?.name} ({item.test?.code})
                   </span>
                   <span className="text-[11px] text-ink-muted">{item.test?.sampleType}</span>
                 </div>
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-line text-[10px] uppercase text-ink-muted">
-                      <th className="px-4 py-2">Analyte</th>
-                      <th className="px-4 py-2">Result</th>
-                      <th className="px-4 py-2">Flag</th>
-                      <th className="px-4 py-2">Reference Range</th>
+                    <tr className="cg-table-head">
+                      <th className="px-4 py-2.5">Analyte</th>
+                      <th className="px-4 py-2.5">Result</th>
+                      <th className="px-4 py-2.5">Flag</th>
+                      <th className="px-4 py-2.5">Reference Range</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
                     {item.results?.map((r: any) => (
                       <tr key={r.id}>
-                        <td className="px-4 py-2 font-medium text-ink">{r.analyteLabel}</td>
-                        <td className="px-4 py-2 font-mono font-semibold tabular-nums">
+                        <td className="px-4 py-2.5 font-medium text-clinical-800">{r.analyteLabel}</td>
+                        <td className="px-4 py-2.5 font-mono font-semibold tabular-nums">
                           {r.valueText} {r.unit}
                         </td>
-                        <td className="px-4 py-2">
+                        <td className="px-4 py-2.5">
                           <StatusBadge status={r.flag} />
                         </td>
-                        <td className="px-4 py-2 font-mono text-ink-muted">{r.referenceRange}</td>
+                        <td className="px-4 py-2.5 font-mono text-ink-muted">{r.referenceRange}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -774,7 +777,7 @@ export default function PatientPortalPage() {
               </div>
             ))}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line">
               <Button variant="secondary" onClick={() => setViewingOrder(null)}>
                 Close
               </Button>

@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
   Bell,
-  Building2,
   ClipboardList,
   FlaskConical,
   LogOut,
@@ -20,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
 import { useSocket, useSocketEvent } from '@/providers/socket-provider';
-import { apiRequest, API_DOCS_URL } from '@/lib/api';
+import { apiRequest } from '@/lib/api';
 import { formatDateTime, formatRoleLabel } from '@/lib/format';
 import { CareGridLogo } from './brand-mark';
 import { StatusBadge } from './ui/primitives';
@@ -142,7 +141,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
           <div className="pt-6 mt-4 border-t border-line/80">
             <p className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              Campus Displays & API
+              Campus Displays
             </p>
             <Link
               href={`/kiosk/${branchCode}`}
@@ -152,15 +151,6 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <MonitorPlay className="h-4 w-4 text-ink-muted" />
               Waiting-Room Board ({branchCode})
             </Link>
-            <a
-              href={API_DOCS_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-canvas hover:text-clinical-800"
-            >
-              <Building2 className="h-4 w-4 text-ink-muted" />
-              OpenAPI Swagger Docs
-            </a>
           </div>
         </nav>
 

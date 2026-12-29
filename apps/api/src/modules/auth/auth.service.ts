@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -11,16 +13,97 @@ import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../common/services/audit.service';
+import { getJwtAccessSecret } from '../../common/utils/security.util';
 import { LoginDto, RegisterPatientDto } from './dto/auth.dto';
+
+// Valid bcrypt hash used for constant-time comparison when an email does not exist (defends against timing enumeration)
+const DUMMY_PASSWORD_HASH =
+  '$2a$10$CwTycUXWue0Thq9StjUM0uJ8M/Y0R2b4u4J/8fY7lX8V8mY2b0rG6';
+
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+
+interface LoginFailureState {
+  count: number;
+  firstFailedAt: number;
+  lockedUntil: number;
+}
 
 @Injectable()
 export class AuthService {
+  private readonly failedLoginMap = new Map<string, LoginFailureState>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly auditService: AuditService,
   ) {}
+
+  private checkAccountLockout(normalizedEmail: string) {
+    const state = this.failedLoginMap.get(normalizedEmail);
+    if (!state) return;
+
+    const now = Date.now();
+    if (state.lockedUntil > now) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((state.lockedUntil - now) / 1000));
+      throw new HttpException(
+        {
+          errorCode: 'ACCOUNT_TEMPORARILY_LOCKED',
+          message: `Too many unsuccessful login attempts. Please wait ${Math.ceil(retryAfterSeconds / 60)} minute(s) before trying again.`,
+          retryAfterSeconds,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    if (now - state.firstFailedAt > LOGIN_LOCKOUT_MS) {
+      this.failedLoginMap.delete(normalizedEmail);
+    }
+  }
+
+  private async recordFailedLogin(
+    normalizedEmail: string,
+    user: { id: string; fullName: string; role: UserRole; branchId: string | null } | null,
+    ipAddress?: string,
+    correlationId?: string,
+  ) {
+    const now = Date.now();
+    const existing = this.failedLoginMap.get(normalizedEmail);
+    const next: LoginFailureState =
+      !existing || now - existing.firstFailedAt > LOGIN_LOCKOUT_MS
+        ? { count: 1, firstFailedAt: now, lockedUntil: 0 }
+        : { ...existing, count: existing.count + 1 };
+
+    if (next.count >= MAX_FAILED_LOGIN_ATTEMPTS) {
+      next.lockedUntil = now + LOGIN_LOCKOUT_MS;
+      if (user) {
+        await this.auditService.record(this.prisma, {
+          actorId: user.id,
+          actorName: user.fullName,
+          actorRole: user.role,
+          branchId: user.branchId,
+          entityType: 'UserSession',
+          entityId: user.id,
+          action: 'AUTH_BRUTE_FORCE_LOCKED',
+          reason: `Account locked for 15 minutes after ${next.count} consecutive failed password attempts.`,
+          ipAddress,
+          correlationId,
+        });
+      }
+    }
+
+    // Prevent unbounded memory growth from random credential-stuffing emails
+    if (this.failedLoginMap.size > 5000) {
+      const oldestKey = this.failedLoginMap.keys().next().value;
+      if (oldestKey) this.failedLoginMap.delete(oldestKey);
+    }
+    this.failedLoginMap.set(normalizedEmail, next);
+  }
+
+  private clearFailedLogin(normalizedEmail: string) {
+    this.failedLoginMap.delete(normalizedEmail);
+  }
 
   private hashToken(raw: string): string {
     return createHash('sha256').update(raw).digest('hex');
@@ -35,9 +118,7 @@ export class AuthService {
     return this.jwtService.sign(
       { sub: user.id, email: user.email, role: user.role },
       {
-        secret:
-          this.configService.get<string>('JWT_ACCESS_SECRET') ||
-          'caregrid-dev-access-secret-fallback',
+        secret: getJwtAccessSecret(this.configService),
         expiresIn: this.configService.get<string>('JWT_ACCESS_TTL') || '15m',
       },
     );
@@ -69,6 +150,8 @@ export class AuthService {
 
   async login(dto: LoginDto, ipAddress?: string, userAgent?: string, correlationId?: string) {
     const normalizedEmail = dto.email.trim().toLowerCase();
+    this.checkAccountLockout(normalizedEmail);
+
     const user = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
       include: {
@@ -79,6 +162,9 @@ export class AuthService {
     });
 
     if (!user || !user.isActive) {
+      // Constant-time dummy bcrypt check prevents email-existence timing attacks
+      await bcrypt.compare(dto.password, DUMMY_PASSWORD_HASH);
+      await this.recordFailedLogin(normalizedEmail, null, ipAddress, correlationId);
       throw new UnauthorizedException({
         errorCode: 'INVALID_CREDENTIALS',
         message: 'Invalid email or password.',
@@ -87,11 +173,14 @@ export class AuthService {
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) {
+      await this.recordFailedLogin(normalizedEmail, user, ipAddress, correlationId);
       throw new UnauthorizedException({
         errorCode: 'INVALID_CREDENTIALS',
         message: 'Invalid email or password.',
       });
     }
+
+    this.clearFailedLogin(normalizedEmail);
 
     const accessToken = this.signAccessToken(user);
     const { rawRefresh } = await this.issueSession(user.id, ipAddress, userAgent);

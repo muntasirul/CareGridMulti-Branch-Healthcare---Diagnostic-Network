@@ -4,6 +4,7 @@ import {
   Get,
   Headers,
   Param,
+  ParseUUIDPipe,
   Post,
   Query,
   UseInterceptors,
@@ -38,7 +39,7 @@ export class BillingController {
 
   @Get('invoices/:id')
   @ApiOperation({ summary: 'Get single invoice details (patient ownership enforced)' })
-  async getInvoice(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+  async getInvoice(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: AuthenticatedUser) {
     return this.billingService.getInvoice(id, actor);
   }
 
@@ -51,7 +52,7 @@ export class BillingController {
       'Post a partial or full payment atomically with row-level lock (SELECT ... FOR UPDATE) and overpayment protection',
   })
   async recordPayment(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RecordPaymentDto,
     @CurrentUser() actor: AuthenticatedUser,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
@@ -67,7 +68,7 @@ export class BillingController {
       'Apply role-capped discount with mandatory reason and OCC check (Receptionist <= 15%, Super Admin up to 100%)',
   })
   async applyDiscount(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ApplyDiscountDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,
@@ -84,7 +85,7 @@ export class BillingController {
       'Issue a row-locked ACID refund against net paid balance (Super Admin separation-of-duties control)',
   })
   async issueRefund(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: IssueRefundDto,
     @CurrentUser() actor: AuthenticatedUser,
     @Headers('idempotency-key') idempotencyKey: string | undefined,

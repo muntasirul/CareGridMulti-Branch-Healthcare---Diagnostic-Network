@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { PatientsService } from './patients.service';
@@ -39,7 +39,7 @@ export class PatientsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Retrieve cross-branch longitudinal patient record (ownership enforced for patients)' })
-  async getOne(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+  async getOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: AuthenticatedUser) {
     return this.patientsService.getLongitudinalRecord(id, actor);
   }
 
@@ -47,7 +47,7 @@ export class PatientsController {
   @Roles(UserRole.RECEPTIONIST, UserRole.DOCTOR, UserRole.SUPER_ADMIN)
   @ApiOperation({ summary: 'Update patient profile with Optimistic Concurrency Control (409 on stale version)' })
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdatePatientDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,

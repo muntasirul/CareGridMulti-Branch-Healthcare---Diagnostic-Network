@@ -52,7 +52,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 15, ttl: 60000 } })
+  @Throttle({ default: { limit: process.env.NODE_ENV === 'test' ? 60 : 10, ttl: 60000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Authenticate user and issue JWT access token + HttpOnly refresh cookie' })
@@ -73,7 +73,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Throttle({ default: { limit: process.env.NODE_ENV === 'test' ? 40 : 6, ttl: 60000 } })
   @Post('register-patient')
   @ApiOperation({ summary: 'Register a patient portal account (or link existing cross-branch walk-in MRN)' })
   async registerPatient(
@@ -93,6 +93,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: process.env.NODE_ENV === 'test' ? 60 : 20, ttl: 60000 } })
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rotate refresh token cookie with replay reuse detection' })

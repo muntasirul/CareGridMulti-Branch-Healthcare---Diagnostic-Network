@@ -222,18 +222,14 @@ export default function DiagnosticsWorkbenchPage() {
       />
 
       {/* Filter Bar */}
-      <Panel className="p-3.5 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <Panel className="p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 flex-wrap">
           {STATUS_FILTERS.map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                statusFilter === st
-                  ? 'bg-clinical-600 text-white'
-                  : 'bg-slate-100 text-ink-secondary hover:bg-slate-200/70'
-              }`}
+              className={statusFilter === st ? 'cg-pill-chip-active' : 'cg-pill-chip'}
             >
               {st === 'ALL' ? 'All Orders' : st.replace(/_/g, ' ')}
             </button>
@@ -243,7 +239,7 @@ export default function DiagnosticsWorkbenchPage() {
           value={searchQ}
           onChange={(e) => setSearchQ(e.target.value)}
           placeholder="Search order code, accession, MRN…"
-          className="rounded-md border border-line-strong px-3 py-1.5 text-xs bg-white w-full lg:w-64"
+          className="rounded-full border border-line-strong px-4 py-2 text-xs bg-white w-full lg:w-64 focus:border-clinical-600 focus:outline-none"
         />
       </Panel>
 
@@ -252,50 +248,54 @@ export default function DiagnosticsWorkbenchPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-line bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                <th className="px-4 py-3">Order / Accession</th>
-                <th className="px-4 py-3">Patient</th>
-                <th className="px-4 py-3">Panels & Values</th>
-                <th className="px-4 py-3">Lifecycle State</th>
-                <th className="px-4 py-3">Version / Audit</th>
-                <th className="px-4 py-3 text-right">Workflow Actions</th>
+              <tr className="cg-table-head">
+                <th className="px-5 py-3.5">Order / Accession</th>
+                <th className="px-5 py-3.5">Patient</th>
+                <th className="px-5 py-3.5">Panels &amp; Values</th>
+                <th className="px-5 py-3.5">Lifecycle State</th>
+                <th className="px-5 py-3.5">Version / Audit</th>
+                <th className="px-5 py-3.5 text-right">Workflow Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line text-xs">
               {orders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-ink-muted text-sm">
+                  <td colSpan={6} className="px-5 py-10 text-center text-ink-muted text-sm">
                     No diagnostic orders match the selected filter.
                   </td>
                 </tr>
               ) : (
                 orders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-slate-50/60 align-top">
-                    <td className="px-4 py-3.5">
+                  <tr key={ord.id} className="cg-table-row align-top">
+                    <td className="px-5 py-4">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono font-semibold text-ink">{ord.orderCode}</span>
+                        <span className="font-mono font-semibold text-clinical-800">
+                          {ord.orderCode}
+                        </span>
                         {ord.priority === 'URGENT' && <StatusBadge status="URGENT" />}
                         {ord.isSlaOverdue && (
-                          <span className="inline-flex items-center rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-900">
+                          <span className="inline-flex items-center rounded-full border border-red-300 bg-red-100 px-2.5 py-0.5 text-[10px] font-semibold text-[#B42318]">
                             SLA Overdue ({ord.elapsedHours}h / {ord.slaHours}h)
                           </span>
                         )}
                       </div>
-                      <p className="font-mono text-[11px] text-clinical-700 mt-0.5">
+                      <p className="font-mono text-[11px] text-clinical-600 mt-0.5">
                         {ord.accessionNumber || 'Pending specimen'}
                       </p>
                       <p className="text-[11px] text-ink-muted mt-0.5">{ord.branch?.code}</p>
                     </td>
 
-                    <td className="px-4 py-3.5">
-                      <p className="font-semibold text-ink text-sm">{ord.patient?.fullName}</p>
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-clinical-800 text-sm">
+                        {ord.patient?.fullName}
+                      </p>
                       <p className="font-mono text-[11px] text-ink-muted">{ord.patient?.mrn}</p>
                     </td>
 
-                    <td className="px-4 py-3.5 space-y-1.5">
+                    <td className="px-5 py-4 space-y-1.5">
                       {ord.items?.map((it: any) => (
                         <div key={it.id}>
-                          <span className="font-medium text-ink">
+                          <span className="font-semibold text-clinical-800">
                             {it.test?.name} ({it.test?.code})
                           </span>
                           {it.results?.length > 0 && (
@@ -303,12 +303,12 @@ export default function DiagnosticsWorkbenchPage() {
                               {it.results.map((r: any) => (
                                 <span
                                   key={r.id}
-                                  className={`font-mono text-[10px] px-1.5 py-0.5 rounded border ${
+                                  className={`font-mono text-[10px] px-2 py-0.5 rounded-full border ${
                                     r.flag === 'HIGH' || r.flag === 'CRITICAL'
-                                      ? 'bg-red-50 border-red-200 text-red-800 font-semibold'
+                                      ? 'bg-red-50 border-red-200 text-[#B42318] font-semibold'
                                       : r.flag === 'LOW'
-                                        ? 'bg-amber-50 border-amber-200 text-amber-800 font-semibold'
-                                        : 'bg-slate-50 border-line text-ink-secondary'
+                                        ? 'bg-amber-50 border-amber-200 text-[#8A5A00] font-semibold'
+                                        : 'bg-canvas border-line text-ink-secondary'
                                   }`}
                                 >
                                   {r.analyteKey}: {r.valueText} ({r.flag})
@@ -319,22 +319,22 @@ export default function DiagnosticsWorkbenchPage() {
                         </div>
                       ))}
                       {ord.rejectionReason && (
-                        <p className="text-[11px] text-red-700 font-medium flex items-center gap-1 pt-1">
+                        <p className="text-[11px] text-[#B42318] font-medium flex items-center gap-1 pt-1">
                           <ShieldAlert className="h-3.5 w-3.5" />
                           Pathologist Rejection: {ord.rejectionReason}
                         </p>
                       )}
                     </td>
 
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-4">
                       <StatusBadge status={ord.status} />
                       <p className="text-[11px] text-ink-muted mt-1">
                         {formatDateTime(ord.updatedAt)}
                       </p>
                     </td>
 
-                    <td className="px-4 py-3.5">
-                      <span className="font-mono text-[11px] font-semibold bg-slate-100 border border-line px-1.5 py-0.5 rounded">
+                    <td className="px-5 py-4">
+                      <span className="font-mono text-[11px] font-semibold bg-canvas border border-line px-2 py-0.5 rounded-full text-clinical-800">
                         v{ord.version}
                       </span>
                       <p className="text-[11px] text-ink-muted mt-1">
@@ -342,7 +342,7 @@ export default function DiagnosticsWorkbenchPage() {
                       </p>
                     </td>
 
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-5 py-4 text-right">
                       <div className="inline-flex flex-wrap justify-end gap-1.5">
                         {canEnterLab && ord.status === 'ORDERED' && (
                           <Button
@@ -431,9 +431,9 @@ export default function DiagnosticsWorkbenchPage() {
                 ? item.test.analyteTemplates
                 : [];
               return (
-                <div key={item.id} className="border border-line rounded-md overflow-hidden">
-                  <div className="px-4 py-2.5 bg-slate-50 border-b border-line flex items-center justify-between">
-                    <span className="text-xs font-semibold text-ink">
+                <div key={item.id} className="border border-line rounded-xl overflow-hidden">
+                  <div className="px-4 py-3 bg-canvas border-b border-line flex items-center justify-between">
+                    <span className="text-xs font-semibold text-clinical-800">
                       {item.test?.name} ({item.test?.code})
                     </span>
                     <span className="text-[11px] text-ink-muted">{item.test?.sampleType}</span>
@@ -445,7 +445,7 @@ export default function DiagnosticsWorkbenchPage() {
                         className="grid grid-cols-12 items-center gap-3 text-xs"
                       >
                         <div className="col-span-5">
-                          <p className="font-medium text-ink">{tpl.label}</p>
+                          <p className="font-medium text-clinical-800">{tpl.label}</p>
                           <p className="font-mono text-[10px] text-ink-muted">
                             Ref: {tpl.referenceText}
                           </p>
@@ -463,23 +463,21 @@ export default function DiagnosticsWorkbenchPage() {
                               }))
                             }
                             placeholder="Value"
-                            className="w-full rounded-md border border-line-strong px-2.5 py-1.5 font-mono text-xs"
+                            className="cg-input-sm w-full font-mono"
                           />
                         </div>
                         <div className="col-span-3 font-mono text-ink-muted">{tpl.unit}</div>
                       </div>
                     ))}
                     <div className="pt-2">
-                      <label className="block text-[11px] font-medium text-ink-muted mb-1">
-                        Technician Bench Note
-                      </label>
+                      <label className="cg-label">Technician Bench Note</label>
                       <input
                         value={draftNotes[item.id] || ''}
                         onChange={(e) =>
                           setDraftNotes((prev) => ({ ...prev, [item.id]: e.target.value }))
                         }
                         placeholder="Analyzer ID, hemolysis check, repeat verification..."
-                        className="w-full rounded-md border border-line-strong px-2.5 py-1.5 text-xs"
+                        className="cg-input-sm w-full"
                       />
                     </div>
                   </div>
@@ -487,7 +485,7 @@ export default function DiagnosticsWorkbenchPage() {
               );
             })}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line">
               <Button variant="secondary" onClick={() => setEditingOrder(null)}>
                 Cancel
               </Button>
@@ -510,30 +508,32 @@ export default function DiagnosticsWorkbenchPage() {
         {reviewingOrder && (
           <div className="space-y-4">
             {reviewingOrder.items?.map((item: any) => (
-              <div key={item.id} className="border border-line rounded-md overflow-hidden">
-                <div className="px-4 py-2 bg-slate-50 border-b border-line text-xs font-semibold text-ink">
+              <div key={item.id} className="border border-line rounded-xl overflow-hidden">
+                <div className="px-4 py-2.5 bg-canvas border-b border-line text-xs font-semibold text-clinical-800">
                   {item.test?.name}
                 </div>
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-line text-[10px] uppercase text-ink-muted">
-                      <th className="px-4 py-2">Analyte</th>
-                      <th className="px-4 py-2">Measured</th>
-                      <th className="px-4 py-2">Flag</th>
-                      <th className="px-4 py-2">Reference</th>
+                    <tr className="cg-table-head">
+                      <th className="px-4 py-2.5">Analyte</th>
+                      <th className="px-4 py-2.5">Measured</th>
+                      <th className="px-4 py-2.5">Flag</th>
+                      <th className="px-4 py-2.5">Reference</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
                     {item.results?.map((r: any) => (
                       <tr key={r.id}>
-                        <td className="px-4 py-2 font-medium">{r.analyteLabel}</td>
-                        <td className="px-4 py-2 font-mono font-semibold">
+                        <td className="px-4 py-2.5 font-medium text-clinical-800">
+                          {r.analyteLabel}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono font-semibold">
                           {r.valueText} {r.unit}
                         </td>
-                        <td className="px-4 py-2">
+                        <td className="px-4 py-2.5">
                           <StatusBadge status={r.flag} />
                         </td>
-                        <td className="px-4 py-2 font-mono text-ink-muted">{r.referenceRange}</td>
+                        <td className="px-4 py-2.5 font-mono text-ink-muted">{r.referenceRange}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -541,16 +541,14 @@ export default function DiagnosticsWorkbenchPage() {
               </div>
             ))}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-line">
-              <div className="space-y-2">
-                <label className="block text-xs font-medium text-ink-secondary">
-                  Approval Sign-off Note (Optional)
-                </label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-line">
+              <div className="space-y-2.5">
+                <label className="cg-label">Approval Sign-off Note (Optional)</label>
                 <input
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
                   placeholder="Values clinically consistent; released."
-                  className="w-full rounded-md border border-line-strong px-3 py-2 text-xs"
+                  className="cg-input-sm w-full"
                 />
                 <Button
                   className="w-full"
@@ -563,19 +561,19 @@ export default function DiagnosticsWorkbenchPage() {
                   }
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  Approve & Publish Official PDF
+                  Approve &amp; Publish Official PDF
                 </Button>
               </div>
 
-              <div className="space-y-2">
-                <label className="block text-xs font-medium text-red-800">
+              <div className="space-y-2.5">
+                <label className="block text-xs font-semibold text-[#B42318] mb-1.5">
                   Reject for Retest Reason (Min 5 chars)
                 </label>
                 <input
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="e.g. Suspected lipemic interference, repeat run"
-                  className="w-full rounded-md border border-red-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-red-200 px-3.5 py-2 text-xs focus:border-[#B42318] focus:outline-none"
                 />
                 <Button
                   variant="danger"
@@ -586,7 +584,7 @@ export default function DiagnosticsWorkbenchPage() {
                   }
                 >
                   <XCircle className="h-4 w-4" />
-                  Reject & Return to Lab
+                  Reject &amp; Return to Lab
                 </Button>
               </div>
             </div>

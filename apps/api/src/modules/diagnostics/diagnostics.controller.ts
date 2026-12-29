@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -65,7 +66,7 @@ export class DiagnosticsController {
   @ApiBearerAuth()
   @Get('orders/:id')
   @ApiOperation({ summary: 'Get single diagnostic order details (enforces ownership and approval gate)' })
-  async getOne(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+  async getOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: AuthenticatedUser) {
     return this.diagnosticsService.getOrderById(id, actor);
   }
 
@@ -77,7 +78,7 @@ export class DiagnosticsController {
       'Enter structured lab test results with automatic abnormal flagging and Optimistic Concurrency Control (409 on concurrent edit)',
   })
   async saveResults(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SaveDiagnosticResultsDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,
@@ -93,7 +94,7 @@ export class DiagnosticsController {
       'Advance diagnostic order state machine with OCC version lock and Pathologist separation-of-duties enforcement',
   })
   async transition(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: TransitionDiagnosticOrderDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,
@@ -108,7 +109,7 @@ export class DiagnosticsController {
       'Download official verified clinical PDF lab report (blocked with 403 until Pathologist approval)',
   })
   async downloadPdf(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() actor: AuthenticatedUser,
     @Res() res: Response,
   ) {

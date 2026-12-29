@@ -12,7 +12,11 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { Server, Socket } from 'socket.io';
 import { PrismaService } from '../../prisma/prisma.service';
+import { getAllowedOrigins, getJwtAccessSecret } from '../../common/utils/security.util';
 import { SOCKET_EVENTS } from '@caregrid/shared';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BRANCH_CODE_REGEX = /^[A-Z0-9-]{2,16}$/;
 
 interface SocketAuthContext {
   userId?: string;
@@ -24,7 +28,7 @@ interface SocketAuthContext {
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.CORS_ORIGIN?.split(',') || ['http://localhost:3000'],
+    origin: getAllowedOrigins(),
     credentials: true,
   },
   transports: ['websocket', 'polling'],
@@ -54,9 +58,7 @@ export class QueueGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     try {
       const payload = this.jwtService.verify<{ sub: string; role: string }>(token, {
-        secret:
-          this.configService.get<string>('JWT_ACCESS_SECRET') ||
-          'caregrid-dev-access-secret-fallback',
+        secret: getJwtAccessSecret(this.configService),
       });
 
       const user = await this.prisma.user.findUnique({
@@ -99,8 +101,11 @@ export class QueueGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: { branchCode: string },
   ) {
-    if (!payload?.branchCode) return { ok: false };
-    const code = payload.branchCode.toUpperCase();
+    if (!payload?.branchCode || typeof payload.branchCode !== 'string') return { ok: false };
+    const code = payload.branchCode.trim().toUpperCase();
+    if (!BRANCH_CODE_REGEX.test(code)) {
+      return { ok: false, error: 'Invalid branch code format' };
+    }
     await client.join(`kiosk:${code}`);
     return { ok: true, room: `kiosk:${code}` };
   }
@@ -114,7 +119,9 @@ export class QueueGateway implements OnGatewayConnection, OnGatewayDisconnect {
     if (!auth.userId || auth.role === 'PATIENT') {
       return { ok: false, error: 'Unauthorized room subscription' };
     }
-    if (!payload?.branchId) return { ok: false };
+    if (!payload?.branchId || !UUID_REGEX.test(payload.branchId)) {
+      return { ok: false, error: 'Invalid branchId' };
+    }
     await client.join(`branch:${payload.branchId}`);
     return { ok: true, room: `branch:${payload.branchId}` };
   }
@@ -125,10 +132,18 @@ export class QueueGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() payload: { branchId: string; doctorId: string },
   ) {
     const auth = (client.data.auth || {}) as SocketAuthContext;
-    if (!auth.userId) {
-      return { ok: false, error: 'Authentication required' };
+    // Patients receive privacy-isolated updates in their personal patient:<id> room only
+    if (!auth.userId || auth.role === 'PATIENT') {
+      return { ok: false, error: 'Staff authorization required for queue room' };
     }
-    if (!payload?.branchId || !payload?.doctorId) return { ok: false };
+    if (
+      !payload?.branchId ||
+      !payload?.doctorId ||
+      !UUID_REGEX.test(payload.branchId) ||
+      !UUID_REGEX.test(payload.doctorId)
+    ) {
+      return { ok: false, error: 'Invalid room identifiers' };
+    }
     const room = `queue:${payload.branchId}:${payload.doctorId}`;
     await client.join(room);
     return { ok: true, room };

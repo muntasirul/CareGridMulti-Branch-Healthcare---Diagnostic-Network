@@ -231,7 +231,7 @@ export default function DoctorConsolePage() {
               <select
                 value={activeDoctorId}
                 onChange={(e) => setSelectedDoctorId(e.target.value)}
-                className="rounded-md border border-line-strong bg-white px-3 py-2 text-xs font-medium"
+                className="cg-select-pill"
               >
                 {doctors.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -257,9 +257,7 @@ export default function DoctorConsolePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Live Chamber Queue */}
         <div className="lg:col-span-7 space-y-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-            Today&rsquo;s Active Chamber Queue
-          </h2>
+          <h2 className="cg-section-title">Today&rsquo;s Active Chamber Queue</h2>
           {queues.length === 0 ? (
             <Panel className="p-6 text-sm text-ink-muted">
               No patients checked into your chamber queue yet today.
@@ -267,9 +265,9 @@ export default function DoctorConsolePage() {
           ) : (
             queues.map((q) => (
               <Panel key={q.id} className="overflow-hidden">
-                <div className="px-5 py-3.5 bg-slate-50/80 border-b border-line flex flex-wrap items-center justify-between gap-2">
+                <div className="cg-panel-header flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-ink">
+                    <p className="font-serif text-base font-semibold text-clinical-800">
                       {q.branchName} • {q.roomNumber}
                     </p>
                     <p className="text-xs font-mono text-ink-muted mt-0.5">
@@ -287,14 +285,14 @@ export default function DoctorConsolePage() {
                   {q.entries.map((entry: any) => (
                     <div
                       key={entry.id}
-                      className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
+                      className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 cg-table-row"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-sm font-bold text-clinical-700 bg-clinical-50 border border-clinical-200 px-2.5 py-1 rounded">
+                        <span className="font-mono text-sm font-bold text-clinical-800 bg-clinical-50 border border-clinical-200 px-3 py-1 rounded-full">
                           {entry.tokenLabel}
                         </span>
                         <div>
-                          <p className="text-sm font-semibold text-ink">
+                          <p className="text-sm font-semibold text-clinical-800">
                             {entry.patient?.fullName}
                           </p>
                           <p className="text-xs font-mono text-ink-muted">
@@ -376,14 +374,14 @@ export default function DoctorConsolePage() {
 
         {/* Upcoming Booked Appointments */}
         <div className="lg:col-span-5 space-y-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-            Upcoming & Disrupted Appointments ({appointments.length})
+          <h2 className="cg-section-title">
+            Upcoming &amp; Disrupted Appointments ({appointments.length})
           </h2>
           <Panel className="divide-y divide-line overflow-hidden">
             {appointments.map((apt) => (
-              <div key={apt.id} className="px-4 py-3 text-xs space-y-1">
+              <div key={apt.id} className="px-5 py-3.5 text-xs space-y-1 cg-table-row">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-ink text-sm">
+                  <span className="font-semibold text-clinical-800 text-sm">
                     {apt.patient?.fullName}
                   </span>
                   <StatusBadge status={apt.status} />
@@ -393,7 +391,7 @@ export default function DoctorConsolePage() {
                 </p>
                 {apt.visitReason && <p className="text-ink-secondary">{apt.visitReason}</p>}
                 {apt.disruptedReason && (
-                  <p className="text-red-700 font-medium">
+                  <p className="text-[#B42318] font-medium">
                     Disrupted: {apt.disruptedReason}
                   </p>
                 )}
@@ -417,46 +415,48 @@ export default function DoctorConsolePage() {
       >
         {patientRecord && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-md border border-line bg-slate-50 p-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-line bg-canvas p-4">
               <div>
                 <p className="text-ink-muted">Blood Group</p>
-                <p className="font-semibold text-ink mt-0.5">{patientRecord.bloodGroup || '—'}</p>
+                <p className="font-semibold text-clinical-800 mt-0.5">
+                  {patientRecord.bloodGroup || '—'}
+                </p>
               </div>
               <div>
                 <p className="text-ink-muted">Allergies</p>
-                <p className="font-semibold text-red-700 mt-0.5">
+                <p className="font-semibold text-[#B42318] mt-0.5">
                   {patientRecord.allergies || 'None known'}
                 </p>
               </div>
               <div className="col-span-2">
                 <p className="text-ink-muted">Chronic Conditions</p>
-                <p className="font-semibold text-ink mt-0.5">
+                <p className="font-semibold text-clinical-800 mt-0.5">
                   {patientRecord.chronicConditions || 'None recorded'}
                 </p>
               </div>
             </div>
 
             <div>
-              <h3 className="font-semibold uppercase tracking-wider text-[11px] text-ink-muted mb-2">
+              <h3 className="cg-kicker mb-2.5">
                 Cross-Branch Diagnostic Reports ({patientRecord.diagnosticOrders?.length || 0})
               </h3>
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {patientRecord.diagnosticOrders?.map((ord: any) => (
-                  <div key={ord.id} className="border border-line rounded-md p-3">
+                  <div key={ord.id} className="border border-line rounded-xl p-4">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-semibold text-ink">
+                      <span className="font-mono font-semibold text-clinical-800">
                         {ord.orderCode} • {ord.branch?.name}
                       </span>
                       <StatusBadge status={ord.status} />
                     </div>
                     {ord.items?.map((it: any) => (
-                      <div key={it.id} className="mt-2">
-                        <p className="font-medium text-clinical-700">{it.test?.name}</p>
-                        <div className="mt-1 grid grid-cols-2 gap-1.5">
+                      <div key={it.id} className="mt-2.5">
+                        <p className="font-semibold text-clinical-600">{it.test?.name}</p>
+                        <div className="mt-1.5 grid grid-cols-2 gap-2">
                           {it.results?.map((r: any) => (
                             <div
                               key={r.id}
-                              className="flex items-center justify-between bg-slate-50 px-2 py-1 rounded border border-line"
+                              className="flex items-center justify-between bg-canvas px-3 py-1.5 rounded-lg border border-line"
                             >
                               <span>{r.analyteLabel}</span>
                               <span className="font-mono font-semibold">
@@ -487,13 +487,13 @@ export default function DoctorConsolePage() {
         }
       >
         <div className="space-y-4">
-          <div className="space-y-2 max-h-64 overflow-y-auto border border-line rounded-md divide-y divide-line">
+          <div className="space-y-0 max-h-64 overflow-y-auto border border-line rounded-xl divide-y divide-line">
             {catalog.map((t) => {
               const checked = selectedTestIds.includes(t.id);
               return (
                 <label
                   key={t.id}
-                  className="flex items-center justify-between px-3.5 py-2.5 text-xs hover:bg-slate-50 cursor-pointer"
+                  className="flex items-center justify-between px-4 py-3 text-xs hover:bg-clinical-50/40 cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
                     <input
@@ -506,7 +506,7 @@ export default function DoctorConsolePage() {
                       }
                     />
                     <div>
-                      <p className="font-semibold text-ink">
+                      <p className="font-semibold text-clinical-800">
                         {t.name} <span className="font-mono text-ink-muted">({t.code})</span>
                       </p>
                       <p className="text-ink-muted">
@@ -514,7 +514,7 @@ export default function DoctorConsolePage() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono font-semibold text-ink tabular-nums">
+                  <span className="font-mono font-semibold text-clinical-800 tabular-nums">
                     {formatCurrency(t.price)}
                   </span>
                 </label>
@@ -524,30 +524,28 @@ export default function DoctorConsolePage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Priority</label>
+              <label className="cg-label">Priority</label>
               <select
                 value={orderPriority}
                 onChange={(e) => setOrderPriority(e.target.value as any)}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-xs bg-white"
+                className="cg-input-sm w-full"
               >
                 <option value="ROUTINE">Routine</option>
                 <option value="URGENT">Urgent (STAT)</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">
-                Clinical Notes
-              </label>
+              <label className="cg-label">Clinical Notes</label>
               <input
                 value={clinicalNotes}
                 onChange={(e) => setClinicalNotes(e.target.value)}
                 placeholder="Fasting required, suspected..."
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-xs"
+                className="cg-input-sm w-full"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button variant="secondary" onClick={() => setOrderingFor(null)}>
               Cancel
             </Button>
@@ -570,7 +568,7 @@ export default function DoctorConsolePage() {
       >
         <form onSubmit={submitEmergencyOverride} className="space-y-4">
           {cascadeResult && (
-            <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-950 space-y-1">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950 space-y-1">
               <p className="font-semibold">
                 Cascade Complete — {cascadeResult.affectedAppointments?.length || 0} Patient(s) Automatically Notified
               </p>
@@ -582,75 +580,71 @@ export default function DoctorConsolePage() {
           )}
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">Override Type</label>
+            <label className="cg-label">Override Type</label>
             <select
               value={overrideType}
               onChange={(e) => setOverrideType(e.target.value as any)}
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-sm bg-white"
+              className="cg-select w-full"
             >
               <option value="UNAVAILABLE">
-                Unavailable (Block window & cascade disruption + reschedule offers)
+                Unavailable (Block window &amp; cascade disruption + reschedule offers)
               </option>
               <option value="DELAYED">
-                Running Late (Propagate live delay minutes to queue ETAs & kiosk)
+                Running Late (Propagate live delay minutes to queue ETAs &amp; kiosk)
               </option>
             </select>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Start Time</label>
+              <label className="cg-label">Start Time</label>
               <input
                 type="datetime-local"
                 required
                 value={overrideStart}
                 onChange={(e) => setOverrideStart(e.target.value)}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-xs font-mono"
+                className="cg-input-sm w-full font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">End Time</label>
+              <label className="cg-label">End Time</label>
               <input
                 type="datetime-local"
                 required
                 value={overrideEnd}
                 onChange={(e) => setOverrideEnd(e.target.value)}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-xs font-mono"
+                className="cg-input-sm w-full font-mono"
               />
             </div>
           </div>
 
           {overrideType === 'DELAYED' && (
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">
-                Delay (Minutes)
-              </label>
+              <label className="cg-label">Delay (Minutes)</label>
               <input
                 type="number"
                 min={5}
                 max={240}
                 value={delayMinutes}
                 onChange={(e) => setDelayMinutes(Number(e.target.value))}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm font-mono"
+                className="cg-input font-mono"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Mandatory Clinical / Operational Reason
-            </label>
+            <label className="cg-label">Mandatory Clinical / Operational Reason</label>
             <textarea
               required
               minLength={5}
               rows={2}
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+              className="cg-input"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button type="button" variant="secondary" onClick={() => setOverrideOpen(false)}>
               Close
             </Button>

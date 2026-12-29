@@ -346,7 +346,7 @@ export default function ReceptionDeskPage() {
             <select
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              className="rounded-md border border-line-strong bg-white px-3 py-2 text-xs font-medium"
+              className="cg-select-pill"
             >
               {user?.role === 'SUPER_ADMIN' && <option value="">All Branches</option>}
               {branches.map((b) => (
@@ -365,23 +365,23 @@ export default function ReceptionDeskPage() {
 
       {/* Disruption Recovery Panel */}
       {disruptedApts.length > 0 && (
-        <Panel className="mb-6 border-red-200 bg-red-50/70 p-4 space-y-3">
-          <div className="flex items-center gap-2 text-red-900">
-            <AlertTriangle className="h-4 w-4 text-red-700" />
-            <h2 className="text-sm font-semibold">
+        <Panel className="mb-6 border-red-200 bg-red-50/75 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-red-950">
+            <AlertTriangle className="h-4 w-4 text-[#B42318]" />
+            <h2 className="font-serif text-base font-semibold">
               Disruption Recovery Queue ({disruptedApts.length} impacted patients — already notified automatically)
             </h2>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {disruptedApts.map((apt) => (
               <div
                 key={apt.id}
-                className="rounded-md bg-white border border-red-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                className="rounded-xl bg-white border border-red-200 px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
               >
                 <div className="text-xs">
-                  <p className="font-semibold text-ink text-sm">
+                  <p className="font-semibold text-clinical-800 text-sm">
                     {apt.patient?.fullName}{' '}
-                    <span className="font-mono text-xs text-clinical-700">
+                    <span className="font-mono text-xs text-clinical-600">
                       ({apt.patient?.mrn})
                     </span>{' '}
                     • {apt.patient?.phone}
@@ -389,7 +389,7 @@ export default function ReceptionDeskPage() {
                   <p className="text-ink-muted mt-0.5">
                     {apt.doctor?.user?.fullName} • Original:{' '}
                     <span className="font-mono">{formatDateTime(apt.slotStart)}</span> • Reason:{' '}
-                    <span className="text-red-800">{apt.disruptedReason}</span>
+                    <span className="text-[#B42318]">{apt.disruptedReason}</span>
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -414,8 +414,8 @@ export default function ReceptionDeskPage() {
         {/* Left 7 cols: Live Doctor Queues + Check-in List */}
         <div className="xl:col-span-7 space-y-6">
           <div className="space-y-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              Active Branch Queues (Live WebSocket Sync)
+            <h2 className="cg-section-title">
+              Active Branch Queues (Live Sync)
             </h2>
             {queues.length === 0 ? (
               <Panel className="p-6 text-sm text-ink-muted">
@@ -425,11 +425,11 @@ export default function ReceptionDeskPage() {
             ) : (
               queues.map((q) => (
                 <Panel key={q.id} className="overflow-hidden">
-                  <div className="px-4 py-3 bg-slate-50/80 border-b border-line flex flex-wrap items-center justify-between gap-2">
+                  <div className="cg-panel-header flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold text-ink">
+                      <p className="font-serif text-base font-semibold text-clinical-800">
                         {q.doctorName}{' '}
-                        <span className="text-xs font-normal text-ink-muted">
+                        <span className="font-sans text-xs font-normal text-ink-muted">
                           • {q.specialty} • {q.roomNumber}
                         </span>
                       </p>
@@ -452,14 +452,14 @@ export default function ReceptionDeskPage() {
                     {q.entries.map((entry: any) => (
                       <div
                         key={entry.id}
-                        className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+                        className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs cg-table-row"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className="font-mono text-sm font-bold text-clinical-700 bg-clinical-50 border border-clinical-200 px-2 py-0.5 rounded tabular-nums">
+                          <span className="font-mono text-sm font-bold text-clinical-800 bg-clinical-50 border border-clinical-200 px-2.5 py-0.5 rounded-full tabular-nums">
                             {entry.tokenLabel}
                           </span>
                           <div className="min-w-0">
-                            <p className="font-semibold text-ink truncate">
+                            <p className="font-semibold text-clinical-800 truncate">
                               {entry.patient?.fullName}
                             </p>
                             <p className="font-mono text-[11px] text-ink-muted">
@@ -535,26 +535,26 @@ export default function ReceptionDeskPage() {
 
           {/* Pending Check-ins (Booked Appointments) */}
           <Panel className="overflow-hidden">
-            <div className="px-4 py-3 bg-slate-50/80 border-b border-line flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            <div className="cg-panel-header flex items-center justify-between">
+              <h2 className="font-serif text-base font-semibold text-clinical-800">
                 Scheduled Appointments Awaiting Check-In ({bookedApts.length})
               </h2>
             </div>
             <div className="divide-y divide-line">
               {bookedApts.length === 0 ? (
-                <p className="p-4 text-xs text-ink-muted">
+                <p className="p-5 text-xs text-ink-muted">
                   All booked appointments are checked in.
                 </p>
               ) : (
                 bookedApts.map((apt) => (
                   <div
                     key={apt.id}
-                    className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                    className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs cg-table-row"
                   >
                     <div>
-                      <p className="font-semibold text-ink">
+                      <p className="font-semibold text-clinical-800">
                         {apt.patient?.fullName}{' '}
-                        <span className="font-mono text-clinical-700">({apt.patient?.mrn})</span>
+                        <span className="font-mono text-clinical-600">({apt.patient?.mrn})</span>
                       </p>
                       <p className="text-ink-muted mt-0.5">
                         {apt.doctor?.user?.fullName} •{' '}
@@ -567,7 +567,7 @@ export default function ReceptionDeskPage() {
                       onClick={() => void handleCheckInAppointment(apt.id)}
                     >
                       <ArrowRightCircle className="h-3.5 w-3.5" />
-                      Check In & Issue Token
+                      Check In &amp; Issue Token
                     </Button>
                   </div>
                 ))
@@ -579,21 +579,21 @@ export default function ReceptionDeskPage() {
         {/* Right 5 cols: Unified Global Patient Search (Cross-Branch Zero-Duplicate Lookup) */}
         <div className="xl:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5" />
-              Unified Global Patient Registry (All Branches)
+            <h2 className="cg-section-title flex items-center gap-2">
+              <Users className="h-4 w-4 text-clinical-600" />
+              Unified Global Patient Registry
             </h2>
           </div>
 
           <Panel className="overflow-hidden">
-            <div className="p-3.5 border-b border-line bg-slate-50/70">
+            <div className="p-4 border-b border-line bg-canvas">
               <div className="relative">
-                <Search className="h-4 w-4 text-ink-muted absolute left-3 top-2.5" />
+                <Search className="h-4 w-4 text-clinical-600 absolute left-3.5 top-2.5" />
                 <input
                   value={patientQuery}
                   onChange={(e) => setPatientQuery(e.target.value)}
                   placeholder="Lookup by MRN, mobile phone, NID, or name across all branches…"
-                  className="w-full rounded-md border border-line-strong bg-white pl-9 pr-3 py-2 text-xs"
+                  className="w-full rounded-full border border-line-strong bg-white pl-10 pr-4 py-2 text-xs focus:border-clinical-600 focus:outline-none"
                 />
               </div>
             </div>
@@ -602,12 +602,12 @@ export default function ReceptionDeskPage() {
               {patients.map((p) => (
                 <div
                   key={p.id}
-                  className="px-4 py-3 flex items-start justify-between gap-3 hover:bg-slate-50/60"
+                  className="px-5 py-3.5 flex items-start justify-between gap-3 cg-table-row"
                 >
                   <div className="min-w-0 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-ink text-sm">{p.fullName}</span>
-                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-clinical-50 text-clinical-800 border border-clinical-200">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-clinical-800 text-sm">{p.fullName}</span>
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-clinical-50 text-clinical-700 border border-clinical-200">
                         {p.mrn}
                       </span>
                     </div>
@@ -616,7 +616,7 @@ export default function ReceptionDeskPage() {
                     </p>
                     <p className="text-[11px] text-ink-secondary mt-0.5">
                       Origin Branch:{' '}
-                      <strong className="font-mono">{p.registeredBranch?.code}</strong> (
+                      <strong className="font-mono text-clinical-800">{p.registeredBranch?.code}</strong> (
                       {p.registeredBranch?.city}) • {p._count?.appointments || 0} visits •{' '}
                       {p._count?.diagnosticOrders || 0} lab orders
                     </p>
@@ -656,9 +656,9 @@ export default function ReceptionDeskPage() {
         title="Register Unified Global Patient"
         subtitle="Creates a single CareGrid MRN recognized across Dhaka, Chattogram, and Sylhet."
       >
-        <form onSubmit={handleRegisterGlobalPatient} className="space-y-3.5">
+        <form onSubmit={handleRegisterGlobalPatient} className="space-y-4">
           {duplicateAlert && (
-            <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
               <p className="font-semibold">Cross-Branch Duplicate Prevented</p>
               <p className="mt-1">{duplicateAlert.message}</p>
             </div>
@@ -666,45 +666,43 @@ export default function ReceptionDeskPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Full Name</label>
+              <label className="cg-label">Full Name</label>
               <input
                 required
                 value={regForm.fullName}
                 onChange={(e) => setRegForm({ ...regForm, fullName: e.target.value })}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+                className="cg-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">
-                Mobile Phone (Global Unique Key)
-              </label>
+              <label className="cg-label">Mobile Phone (Global Unique Key)</label>
               <input
                 required
                 value={regForm.phone}
                 onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
                 placeholder="+88017..."
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm font-mono"
+                className="cg-input font-mono"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">DOB</label>
+              <label className="cg-label">DOB</label>
               <input
                 type="date"
                 required
                 value={regForm.dateOfBirth}
                 onChange={(e) => setRegForm({ ...regForm, dateOfBirth: e.target.value })}
-                className="w-full rounded-md border border-line-strong px-2.5 py-2 text-xs font-mono"
+                className="cg-input-sm w-full font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Gender</label>
+              <label className="cg-label">Gender</label>
               <select
                 value={regForm.gender}
                 onChange={(e) => setRegForm({ ...regForm, gender: e.target.value })}
-                className="w-full rounded-md border border-line-strong px-2.5 py-2 text-xs bg-white"
+                className="cg-input-sm w-full"
               >
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
@@ -712,38 +710,36 @@ export default function ReceptionDeskPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Blood</label>
+              <label className="cg-label">Blood</label>
               <input
                 value={regForm.bloodGroup}
                 onChange={(e) => setRegForm({ ...regForm, bloodGroup: e.target.value })}
-                className="w-full rounded-md border border-line-strong px-2.5 py-2 text-xs"
+                className="cg-input-sm w-full"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">
-                Email (Optional)
-              </label>
+              <label className="cg-label">Email (Optional)</label>
               <input
                 type="email"
                 value={regForm.email}
                 onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+                className="cg-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Address</label>
+              <label className="cg-label">Address</label>
               <input
                 value={regForm.address}
                 onChange={(e) => setRegForm({ ...regForm, address: e.target.value })}
-                className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+                className="cg-input"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button type="button" variant="secondary" onClick={() => setRegOpen(false)}>
               Cancel
             </Button>
@@ -765,13 +761,11 @@ export default function ReceptionDeskPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Assign Doctor
-            </label>
+            <label className="cg-label">Assign Doctor</label>
             <select
               value={walkInDoctorId}
               onChange={(e) => setWalkInDoctorId(e.target.value)}
-              className="w-full rounded-md border border-line-strong px-3 py-2 text-sm bg-white"
+              className="cg-select w-full"
             >
               {doctors.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -780,7 +774,7 @@ export default function ReceptionDeskPage() {
               ))}
             </select>
           </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button variant="secondary" onClick={() => setWalkInPatient(null)}>
               Cancel
             </Button>

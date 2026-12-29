@@ -46,12 +46,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => {
           const styles =
             t.tone === 'success'
-              ? 'border-emerald-200 bg-white text-ink'
+              ? 'border-emerald-200 bg-surface text-ink'
               : t.tone === 'error'
-                ? 'border-red-200 bg-white text-ink'
+                ? 'border-red-200 bg-surface text-ink'
                 : t.tone === 'warning'
-                  ? 'border-amber-200 bg-white text-ink'
-                  : 'border-slate-200 bg-white text-ink';
+                  ? 'border-amber-200 bg-surface text-ink'
+                  : 'border-clinical-200 bg-surface text-ink';
           const Icon =
             t.tone === 'success'
               ? CheckCircle2
@@ -60,21 +60,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 : Info;
           const iconColor =
             t.tone === 'success'
-              ? 'text-emerald-700'
+              ? 'text-[#1B7F55]'
               : t.tone === 'error'
-                ? 'text-red-700'
+                ? 'text-[#B42318]'
                 : t.tone === 'warning'
-                  ? 'text-amber-700'
+                  ? 'text-[#8A5A00]'
                   : 'text-clinical-600';
 
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 shadow-popover ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-popover ${styles}`}
             >
               <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${iconColor}`} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium leading-snug">{t.title}</p>
+                <p className="text-sm font-semibold text-clinical-800 leading-snug">{t.title}</p>
                 {t.description && (
                   <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
                     {t.description}
@@ -84,7 +84,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="text-ink-muted hover:text-ink p-0.5"
+                className="text-ink-muted hover:text-ink p-1 rounded-full hover:bg-canvas"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />

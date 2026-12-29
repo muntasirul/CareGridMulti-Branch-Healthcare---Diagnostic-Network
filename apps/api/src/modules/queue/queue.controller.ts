@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { QueueService } from './queue.service';
@@ -18,6 +28,12 @@ export class QueueController {
       'Public privacy-safe Waiting-Room Display feed (strips all patient PHI, returns token numbers & rooms only)',
   })
   async kiosk(@Param('branchCode') branchCode: string) {
+    if (!/^[A-Za-z0-9-]{2,16}$/.test(branchCode)) {
+      throw new BadRequestException({
+        errorCode: 'INVALID_BRANCH_CODE',
+        message: 'Invalid branch code format.',
+      });
+    }
     return this.queueService.getKioskFeed(branchCode);
   }
 
@@ -83,7 +99,7 @@ export class QueueController {
   @Roles(UserRole.RECEPTIONIST, UserRole.DOCTOR, UserRole.SUPER_ADMIN)
   @ApiOperation({ summary: 'Transition queue entry status (supports fair grace re-queue on SKIPPED -> WAITING)' })
   async updateStatus(
-    @Param('entryId') entryId: string,
+    @Param('entryId', ParseUUIDPipe) entryId: string,
     @Body() dto: UpdateQueueStatusDto,
     @CurrentUser() actor: AuthenticatedUser,
     @CorrelationId() correlationId: string,
