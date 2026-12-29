@@ -4,6 +4,20 @@
 
 ---
 
+## Live Deployment (Vercel + Supabase PostgreSQL)
+
+| Service | Live URL |
+| :--- | :--- |
+| **Live Web Application** | https://caregrid-web-chi.vercel.app |
+| **Public Waiting-Room Kiosk** | https://caregrid-web-chi.vercel.app/kiosk/DHK-01 |
+| **Backend REST API Base** | https://caregrid-api.vercel.app/api/v1/health |
+| **Interactive Swagger / OpenAPI Docs** | https://caregrid-api.vercel.app/api/docs *(API host only; hidden from public frontend UI)* |
+| **OpenAPI 3.0 JSON Spec** | https://caregrid-api.vercel.app/api/docs-json |
+| **Database Schema & ERD** | [docs/ERD.md](./docs/ERD.md) |
+| **Architecture & Business Explanation** | [docs/ARCHITECTURE_AND_BUSINESS_EXPLANATION.md](./docs/ARCHITECTURE_AND_BUSINESS_EXPLANATION.md) ([DOCX](./docs/CareGrid_Architecture_and_Business_Explanation.docx)) |
+
+---
+
 ## Core Business Problems Addressed
 
 1. **Double-Bookings & Unavailable Doctors**: Prevented via a PostgreSQL partial unique index (`uniq_active_doctor_slot`), transaction-scoped advisory locks (`pg_advisory_xact_lock`), `Idempotency-Key` replay protection, and live computed availability slots.
