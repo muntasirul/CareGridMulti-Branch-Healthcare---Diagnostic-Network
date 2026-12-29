@@ -548,7 +548,7 @@ export class DiagnosticsService {
       }
 
       const now = new Date();
-      const updateFields: Prisma.DiagnosticOrderUpdateManyMutationInput = {
+      const updateFields: Prisma.DiagnosticOrderUncheckedUpdateManyInput = {
         status: dto.targetStatus,
         lastModifiedById: actor.id,
         version: { increment: 1 },

@@ -204,7 +204,7 @@ export class QueueService {
 
     if (myEntries.length === 0) return [];
 
-    const results = [];
+    const results: Array<Record<string, unknown>> = [];
     for (const item of myEntries) {
       const [queue] = await this.getLiveQueues({
         branchId: item.branchId,
