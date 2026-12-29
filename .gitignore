@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+apps/api/.env
+apps/web/.env.local
+
+# Logs & Coverage
+*.log
+npm-debug.log*
+coverage/
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local prompt / scratch notes
+context.txt
+IMPLEMENTATION_PLAN.md
+*.pgdata
