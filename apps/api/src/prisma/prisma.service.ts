@@ -1,6 +1,16 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 
+export function resolveRuntimeDatabaseUrl(): string | undefined {
+  return (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    undefined
+  );
+}
+
 @Injectable()
 export class PrismaService
   extends PrismaClient
@@ -9,7 +19,9 @@ export class PrismaService
   private readonly logger = new Logger(PrismaService.name);
 
   constructor() {
+    const dbUrl = resolveRuntimeDatabaseUrl();
     super({
+      ...(dbUrl ? { datasources: { db: { url: dbUrl } } } : {}),
       log:
         process.env.NODE_ENV === 'development'
           ? ['warn', 'error']
@@ -18,9 +30,10 @@ export class PrismaService
   }
 
   async onModuleInit() {
-    if (!process.env.DATABASE_URL) {
+    const dbUrl = resolveRuntimeDatabaseUrl();
+    if (!dbUrl) {
       this.logger.warn(
-        'DATABASE_URL is not configured yet. Prisma will connect lazily once PostgreSQL is linked.',
+        'Database URL is not configured yet. Prisma will connect lazily once PostgreSQL is linked.',
       );
       return;
     }

@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService, resolveRuntimeDatabaseUrl } from '../../prisma/prisma.service';
 import { Public } from '../../common/decorators/auth.decorators';
 
 @ApiTags('System Health')
@@ -12,7 +12,7 @@ export class HealthController {
   @Get()
   @ApiOperation({ summary: 'Health & PostgreSQL readiness check endpoint' })
   async health() {
-    if (!process.env.DATABASE_URL) {
+    if (!resolveRuntimeDatabaseUrl()) {
       return {
         status: 'degraded',
         service: 'caregrid-api',

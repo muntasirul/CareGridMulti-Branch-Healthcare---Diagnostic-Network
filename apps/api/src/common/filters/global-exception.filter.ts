@@ -9,6 +9,7 @@ import {
 import { Prisma } from '@prisma/client';
 import { Response } from 'express';
 import { RequestWithContext } from '../middleware/correlation-id.middleware';
+import { resolveRuntimeDatabaseUrl } from '../../prisma/prisma.service';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -55,8 +56,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     } else if (exception instanceof Prisma.PrismaClientInitializationError) {
       statusCode = HttpStatus.SERVICE_UNAVAILABLE;
       errorCode = 'DATABASE_NOT_CONFIGURED';
-      message = !process.env.DATABASE_URL
-        ? 'PostgreSQL database is not connected yet on this deployment. Connect DATABASE_URL in Vercel Storage and redeploy caregrid-api.'
+      message = !resolveRuntimeDatabaseUrl()
+        ? 'PostgreSQL database is not connected yet on this deployment. Connect PostgreSQL (Supabase/Neon/Prisma) in Vercel Storage and redeploy caregrid-api.'
         : 'Unable to connect to the PostgreSQL database. Please verify database availability and retry.';
       this.logger.error(`[${correlationId}] Prisma init error: ${exception.message}`);
     } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
