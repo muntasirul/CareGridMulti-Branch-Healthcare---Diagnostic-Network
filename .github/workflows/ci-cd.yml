@@ -46,7 +46,7 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_API_URL: /api/v1
-          NEXT_PUBLIC_WS_URL: https://caregrid-api.vercel.app
+          NEXT_PUBLIC_WS_URL: https://caregrid-backend.vercel.app
 
       - name: Run unit tests
         run: npm run test:unit
@@ -148,7 +148,7 @@ jobs:
           sleep 30
           node -e '
             (async () => {
-              const webUrl = "https://caregrid-web-chi.vercel.app";
+              const webUrl = "https://caregrid-api.vercel.app";
               const home = await fetch(webUrl);
               const html = await home.text();
               if (home.status !== 200) throw new Error("Home status " + home.status);

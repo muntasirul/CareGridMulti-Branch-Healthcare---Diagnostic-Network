@@ -5,9 +5,9 @@
 | Deliverable | Reference |
 | :--- | :--- |
 | **GitHub Repository** | [github.com/muntasirul/CareGridMulti-Branch-Healthcare---Diagnostic-Network](https://github.com/muntasirul/CareGridMulti-Branch-Healthcare---Diagnostic-Network) |
-| **Live Web Application** | [caregrid-web-chi.vercel.app](https://caregrid-web-chi.vercel.app) |
-| **Backend API Base** | [caregrid-api.vercel.app/api/v1](https://caregrid-api.vercel.app/api/v1/health) |
-| **OpenAPI / Swagger Reference** | [caregrid-api.vercel.app/api/docs](https://caregrid-api.vercel.app/api/docs) *(API-only; intentionally hidden from the patient & staff UI)* |
+| **Live Web Application** | [caregrid-api.vercel.app](https://caregrid-api.vercel.app) |
+| **Backend API Base** | [caregrid-backend.vercel.app/api/v1](https://caregrid-backend.vercel.app/api/v1/health) |
+| **OpenAPI / Swagger Reference** | [caregrid-backend.vercel.app/api/docs](https://caregrid-backend.vercel.app/api/docs) *(API-only; intentionally hidden from the patient & staff UI)* |
 | **Database Schema & ERD** | [docs/ERD.md](https://github.com/muntasirul/CareGridMulti-Branch-Healthcare---Diagnostic-Network/blob/main/docs/ERD.md) |
 | **Demo Accounts Password** | `CareGrid@2026` *(Fictional data; 1-click sign-in cards available on `/login` for all 6 roles)* |
 
