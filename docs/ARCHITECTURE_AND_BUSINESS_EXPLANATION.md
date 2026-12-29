@@ -1,128 +1,131 @@
-# CareGrid — Business Analysis, Architecture & Engineering Explanation
+# CareGrid — Multi-Branch Healthcare & Diagnostic Operations Platform
 
-*(Formatted for direct import or copy-paste into the Google Doc submission deliverable.)*
+**Engineering Explanation, Architecture & Business Analysis**
+
+| Deliverable | Reference |
+| :--- | :--- |
+| **GitHub Repository** | [github.com/muntasirul/CareGridMulti-Branch-Healthcare---Diagnostic-Network](https://github.com/muntasirul/CareGridMulti-Branch-Healthcare---Diagnostic-Network) |
+| **Live Web Application** | [caregrid-web-chi.vercel.app](https://caregrid-web-chi.vercel.app) |
+| **Backend API Base** | [caregrid-api.vercel.app/api/v1](https://caregrid-api.vercel.app/api/v1/health) |
+| **OpenAPI / Swagger Reference** | [caregrid-api.vercel.app/api/docs](https://caregrid-api.vercel.app/api/docs) *(API-only; intentionally hidden from the patient & staff UI)* |
+| **Database Schema & ERD** | [docs/ERD.md](https://github.com/muntasirul/CareGridMulti-Branch-Healthcare---Diagnostic-Network/blob/main/docs/ERD.md) |
+| **Demo Accounts Password** | `CareGrid@2026` *(Fictional data; 1-click sign-in cards available on `/login` for all 6 roles)* |
 
 ---
 
 ## 1. Understanding of the Business Challenges
 
-The healthcare and diagnostic center has crossed the inflection point where manual coordination (phone calls, spreadsheets, paper logs, and siloed branch records) actively degrades patient trust and staff productivity. Growth across multiple branches, dozens of physicians, and thousands of monthly visits has introduced **systemic coordination and integrity failures**, not merely missing UI screens:
+The healthcare and diagnostic center has outgrown manual operations—phone calls, spreadsheets, paper registers, and disconnected branch databases. Scaling across multiple locations, dozens of physicians, and thousands of monthly patients has turned everyday workflows into **concurrency, coordination, data-integrity, and privacy failures**:
 
-1. **Scheduling & Availability Breakdown**: Patients cannot trust doctor availability before traveling long distances, and concurrent manual bookings create double-booked slots.
-2. **Waiting-Room Uncertainty**: Reception desks act as human status monitors while anxious patients leave waiting rooms and lose their turns.
-3. **Uncontrolled Disruption Ripple Effects**: When a physician faces an emergency, receptionists must manually call patients one by one—causing delayed notices and frustrated arrivals.
-4. **Diagnostic Bottlenecks & Unverified Releases**: Lab samples lack traceable lifecycle state, authorized pathologists lack a dedicated sign-off gate, patients cannot access historical reports digitally across branches, and completed reports sit undelivered.
-5. **Simultaneous Edits & Lack of Accountability**: Multiple staff editing the same patient or diagnostic record unintentionally overwrite each other's changes with no record of who changed what or why.
-6. **Financial Leakage & Manual Reconciliation**: Handling consultation fees, multi-test lab orders, discounts, partial deposits, dues, and refunds manually invites math errors, double-charging, and delayed management reports.
-7. **Fragmented Multi-Branch Identity & Privacy Risk**: Patients visiting another branch must re-register, longitudinal care history breaks, and growing staff access increases the risk of unauthorized PHI exposure.
+- **Scheduling and Availability Breakdown**: Patients cannot rely on doctor availability before traveling, and simultaneous manual bookings produce double-booked appointment slots.
+- **Waiting-Room Blindness**: Front-desk receptionists spend peak hours answering repetitive queue-position questions, while patients who step out briefly miss their turn with no way to track progress remotely.
+- **Uncontrolled Schedule Disruptions**: Emergency doctor schedule changes create operational chaos as receptionists manually phone affected patients one by one.
+- **Diagnostic Lab Bottlenecks and Undelivered Reports**: Specimens lack traceable lifecycle visibility, authorized pathologists lack a formal verification gate, completed reports go undelivered, and patients must revisit branches physically to retrieve historical reports.
+- **Concurrent Edits and Missing Accountability**: Multiple employees editing the same patient or diagnostic record unintentionally overwrite each other's work with no immutable audit trail showing who changed what or why.
+- **Financial Reconciliation Complexity**: Consultation fees, multi-test diagnostic bills, role-sensitive discounts, partial payments, outstanding receivables, and refunds are error-prone to reconcile manually.
+- **Fragmented Multi-Branch Identity and Privacy Risk**: Patients visiting another branch must re-register, breaking longitudinal clinical history, while growing staff counts increase the risk of unauthorized access to Protected Health Information (PHI).
 
 ---
 
-## 2. Problems Identified & Prioritized
+## 2. Problems Identified and Prioritized
 
-Rather than spreading engineering effort thin across shallow CRUD features (e.g., inventory, payroll, or marketing CMS), we prioritized the **four highest-leverage operational pillars** plus **cross-cutting security and data integrity**:
+Rather than building a wide set of shallow CRUD features (such as pharmacy stock, payroll, or HR), engineering effort was concentrated on the **four highest-impact operational pillars** backed by **cross-cutting security and data integrity**:
 
-| Priority | Operational Pillar | Why Prioritized First |
+| Priority | Operational Pillar | Why Prioritized |
 | :--- | :--- | :--- |
-| **P0** | **Unified Global Patient MRN, Concurrency-Safe Booking & Emergency Disruption Cascade** | Directly resolves double-booking, wasted travel, cross-branch re-registration, and manual phone-tree disruption chaos. |
-| **P0** | **Real-Time Live Queue, Dynamic ETA & Privacy-Safe Waiting-Room Display** | Eliminates front-desk congestion and missed appointments while protecting patient privacy in public waiting rooms. |
-| **P0** | **Diagnostic Sample State Machine, Dual-Control Verification, Optimistic Concurrency Control & PDF Vault** | Protects clinical safety (patients never see unapproved results), prevents silent concurrent overwrites (`409 Conflict`), and delivers permanent cross-branch digital reports. |
-| **P1** | **Row-Locked Transactional Billing Ledger & Live Multi-Branch Analytics** | Eliminates manual financial reconciliation, guarantees atomic partial payments/refunds, and gives leadership real-time operational visibility without spreadsheets. |
-| **P0 (Cross-Cutting)** | **Zero-Trust RBAC, Resource Ownership Isolation, Immutable Audit Trail & Transactional Outbox** | Addresses privacy compliance, accountability ("who changed what and why"), and graceful failure recovery. |
+| **P0** | **Unified Global Patient MRN, Concurrency-Safe Slot Booking & Emergency Disruption Cascade** | Eliminates double-bookings, cross-branch re-registration, wasted patient travel, and manual disruption phone trees. |
+| **P0** | **Real-Time Consultation Queue, Rolling ETA & Privacy-Safe Waiting-Room Board** | Removes front-desk bottlenecks and missed appointments while protecting patient identity on public waiting-room screens. |
+| **P0** | **Diagnostic Sample Lifecycle, Dual-Control Verification, Optimistic Locking & PDF Vault** | Enforces clinical safety (no unapproved results leaked to patients), stops silent simultaneous overwrites (`409 Conflict`), and gives patients permanent cross-branch PDF access. |
+| **P1** | **Row-Locked Financial Ledger & Live Multi-Branch Executive Analytics** | Replaces error-prone billing spreadsheets with ACID partial payments, discounts, refunds, and real-time branch-wise scorecards. |
+| **P0 (Cross-Cutting)** | **Zero-Trust RBAC, Patient Ownership Isolation, Attack Defenses, Audit Trail & Transactional Outbox** | Guarantees privacy, accountability ("who changed what and why"), resilience against external gateway failures, and defense against web attacks. |
 
 ---
 
-## 3. Proposed Solution & Reasoning
+## 3. Proposed Solution and Reasoning
 
-**CareGrid** is a modular full-stack platform consisting of:
-- **Next.js 15 App Router Frontend (`apps/web`)**: Six focused, role-tailored clinical workspaces (**Patient Portal**, **Reception & Queue Desk**, **Doctor Console**, **Diagnostics & Pathology Workbench**, **Billing Ledger**, **Executive Analytics/Audit/Outbox Hub**) plus a public dark-mode **Waiting-Room TV Kiosk** (`/kiosk/[branchCode]`). The UI adheres to US/UK/European clinical design standards (high-contrast typography, tabular numeric alignment for tokens/lab ranges/currency, 1px hairline structure, zero decorative clutter).
-- **NestJS 10 Modular API + Socket.IO Gateway (`apps/api`)**: Enforces all business invariants, state transitions, locks, validation, PDF generation, and access controls strictly on the server.
-- **PostgreSQL 16/17 + Prisma 6**: Chosen as the system of record for strict ACID transactions, row/advisory locks, partial unique indexes, and reliable aggregations.
+**CareGrid** is a full-stack TypeScript monorepo (`packages/shared`, `apps/api`, `apps/web`) engineered around server-enforced clinical and financial invariants:
+
+- **Unified Frontend (`apps/web`, Next.js 15 App Router)**: Delivers six focused role-based workspaces (**Patient Portal**, **Reception & Queue Desk**, **Doctor Console**, **Diagnostics & Pathology Workbench**, **Billing Ledger**, and **Executive Analytics, Audit & Outbox Hub**) alongside a public **Waiting-Room TV Kiosk** (`/kiosk/[branchCode]`). Every screen follows one unified US academic medical center design system inspired by Mayo Clinic—pure clinical surfaces, serif headings, tabular monospace numerals for tokens, lab reference ranges, and currency, and zero visual clutter.
+- **Modular Backend API (`apps/api`, NestJS 10 + Socket.IO)**: Enforces all scheduling locks, state machines, Optimistic Concurrency Control checks, billing math, PDF report generation (PDFKit), RBAC, and attack defenses strictly on the server.
+- **Relational System of Record (PostgreSQL 17 + Prisma 6)**: Selected for strict ACID transactions, row-level locks (`FOR UPDATE` / `SKIP LOCKED`), transaction-scoped advisory locks, and conditional partial unique indexes.
 
 ---
 
-## 4. Important Technical & Architectural Decisions (Benefits, Limitations & Trade-Offs)
+## 4. Important Technical and Architectural Decisions
 
-### A. Defense-in-Depth Double-Booking Prevention (Advisory Lock + Partial Unique Index + Idempotency)
-- **Decision**: Booking acquires `pg_advisory_xact_lock(hashtext(doctorId:branchId:slotStart))` inside a PostgreSQL transaction AND relies on a database partial unique index:
+### A. Defense-in-Depth Double-Booking Prevention
+- **Decision**: Slot booking acquires `pg_advisory_xact_lock(hashtext(doctorId:branchId:slotStart))` inside a PostgreSQL transaction and is further protected by a database partial unique index:
   ```sql
   CREATE UNIQUE INDEX uniq_active_doctor_slot
   ON appointments (doctor_id, branch_id, slot_start)
   WHERE status IN ('BOOKED', 'CHECKED_IN', 'IN_CONSULTATION');
   ```
-  Paired with an `Idempotency-Key` interceptor on `POST` mutations.
-- **Benefits**: Mathematically eliminates race conditions across horizontally scaled API nodes while allowing cancelled or disrupted slots to be cleanly rebooked. Verified by an automated 10-parallel-request concurrency test.
-- **Trade-off**: Slightly higher lock contention on the exact same slot key (microseconds), which is negligible and desirable for correctness.
+  Combined with an `Idempotency-Key` interceptor on `POST` bookings and payments.
+- **Benefits**: Guarantees strictly one winner under concurrent multi-node traffic while allowing cancelled or disrupted slots to reopen cleanly. Network retries and double-clicks replay the original response without creating duplicates.
+- **Trade-off**: Serializes competing bookings on the exact same slot key for a few milliseconds, which is negligible and required for correctness.
 
-### B. Optimistic Concurrency Control (`version` + HTTP 409) Instead of Pessimistic Record Locks for Editing
-- **Decision**: Mutable records (`DiagnosticOrder`, `Patient`, `Appointment`, `Invoice`) carry an integer `version` column. Updates execute `UPDATE ... WHERE id = $1 AND version = $2`. On zero rows updated, the API returns HTTP `409 OPTIMISTIC_LOCK_CONFLICT` along with the latest saved state and last editor's identity, opening an interactive side-by-side Conflict Resolution Modal in the UI.
-- **Benefits**: Prevents silent overwrites without holding long-lived database locks while a lab technician types test results (which would block other readers/writers or orphan locks if a browser tab crashes).
-- **Limitation**: In high-contention edits, the second user must review and reapply changes after reloading the latest version.
+### B. Optimistic Concurrency Control (`version` + HTTP `409`) for Simultaneous Edits
+- **Decision**: Mutable clinical records (`DiagnosticOrder`, `Patient`, `Appointment`, `Invoice`) carry an integer `version` column. Updates execute conditionally (`WHERE id = $1 AND version = $2`). Stale writes receive `409 OPTIMISTIC_LOCK_CONFLICT` containing the latest server record and last editor metadata, opening a side-by-side Conflict Resolution Modal in the UI.
+- **Benefits**: Prevents silent overwrites across concurrent staff tabs without holding long-lived pessimistic database locks while a technician types values.
+- **Trade-off**: Under true simultaneous edits, the second editor must inspect the diff, reload the latest version, and reapply intended updates.
 
 ### C. Transactional Outbox Pattern for Notifications (`FOR UPDATE SKIP LOCKED`)
-- **Decision**: Instead of calling external SMS/Email APIs synchronously inside booking, disruption, or report-approval requests, CareGrid writes `NotificationOutbox` records inside the **same ACID transaction**. A background NestJS worker polls pending messages with `SELECT ... FOR UPDATE SKIP LOCKED`, applies exponential backoff on transient failures, moves exhausted messages to dead-letter `FAILED`, and gives admins a 1-click Retry UI.
-- **Benefits**: An SMS provider outage never breaks or rolls back a clinical booking or lab publication; horizontal API replicas cannot double-send messages.
-- **Limitation**: Introduces ~1–3 seconds of asynchronous delivery latency (acceptable for SMS/Email; in-app critical queue/disruption alerts also broadcast immediately via Socket.IO after commit).
+- **Decision**: Booking confirmations, disruption notices, consultation follow-ups, and verified-report alerts write `NotificationOutbox` rows inside the **same database transaction** as the clinical mutation. A background worker polls pending items using `SELECT ... FOR UPDATE SKIP LOCKED`, retries transient outages with exponential backoff, isolates exhausted deliveries as `FAILED` (dead-letter), and exposes 1-click Admin retry.
+- **Benefits**: An SMS or email gateway outage never breaks or rolls back a patient booking or lab publication, and multiple API instances cannot double-send messages.
+- **Trade-off**: Introduces 1–3 seconds of asynchronous dispatch latency for SMS/Email; time-critical queue and disruption alerts also push instantaneously over Socket.IO after commit.
 
-### D. Append-Only Financial Ledger with Row-Level Locking (`SELECT ... FOR UPDATE`)
-- **Decision**: Payments and refunds never mutate historical receipts. Each posting locks the parent `Invoice` row (`FOR UPDATE`), verifies invariants (`payment <= balanceDue`, `refund <= paidAmount - refundedAmount`), appends an immutable `PaymentTransaction` (guarded by unique `idempotency_key`), updates cached invoice totals, and records an `AuditLog` in a single transaction.
-- **Benefits**: Prevents negative balances, double-charges on flaky clinic Wi-Fi, and orphaned receipts; makes financial auditing straightforward.
-- **Trade-off**: Row-level locks serialize concurrent payments on the *same* invoice (negligible since a single invoice rarely receives simultaneous counter payments).
+### D. Row-Locked Append-Only Financial Ledger
+- **Decision**: Payments and refunds never overwrite historical receipts. Every transaction locks the target `Invoice` row (`SELECT ... FOR UPDATE`), validates business invariants (`payment ≤ balanceDue`, `refund ≤ paidAmount − refundedAmount`, Receptionist discount ≤ 15%), appends an immutable `PaymentTransaction` guarded by `idempotency_key`, recalculates totals, and logs an `AuditLog` entry atomically.
+- **Benefits**: Eliminates negative balances, double-charges on unstable clinic Wi-Fi, and manual reconciliation discrepancies.
+- **Trade-off**: Serializes simultaneous counter transactions on the same invoice (a rare edge case where strict ordering is mandatory).
 
-### E. Dual-Control Separation of Duties & Zero-Trust Patient Isolation
-- **Decision**: Short-lived JWT Access Tokens (15 min) + SHA-256 hashed rotating `HttpOnly` Refresh Cookies with **token-family reuse detection** (replaying a rotated token revokes the entire session family). Resource ownership is checked server-side on every patient route, Lab Techs are blocked (`403`) from approving/publishing reports, Patients receive `403` on unapproved reports/PDFs, and Public Kiosks strip all patient PHI.
-- **Trade-off**: Storing access tokens strictly in memory on the frontend requires one lightweight silent refresh on full page reload, which improves XSS resilience over `localStorage`. On Vercel production, Next.js same-origin rewrites (`/api/v1/*` → `BACKEND_URL`) keep refresh cookies first-party so Safari/Chrome third-party cookie restrictions never break sessions.
+### E. Multi-Layered Security, Privacy Isolation & Attack Defenses
+- **Authentication & Session Integrity**: Short-lived JWT Access Tokens (15 min, held strictly in browser memory to limit XSS exposure) paired with SHA-256 hashed rotating `HttpOnly` Refresh Cookies and **token-family reuse detection**—replaying an already-rotated cookie immediately revokes the entire session family and writes a security audit event. On Vercel, Next.js same-origin rewrites (`/api/v1/*`) keep cookies first-party across Safari and Chrome.
+- **Active Web Attack Defenses**:
+  - **Browser & Transport Hardening**: Strict Next.js `Content-Security-Policy`, `Strict-Transport-Security` (2-year preload), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Permissions-Policy`, disabled `X-Powered-By`, and `Cache-Control: no-store` on all `/api/v1/*` PHI responses so shared workstations never cache patient records.
+  - **Hidden API Surface on Frontend**: OpenAPI/Swagger links and `/api/docs` proxy routes are completely excluded from the public frontend domain.
+  - **CSRF, XSS, Injection & DoS Protection**: `CsrfOriginMiddleware` blocks cross-site and `Origin: null` state-changing requests (`403 CSRF_ORIGIN_MISMATCH`); `SanitizeInputPipe` strips null bytes, script/HTML tags, and prototype-pollution keys while preserving legitimate clinical expressions (such as `LDL < 100`); `ParseUUIDPipe` rejects malformed/SQLi route parameters (`400`); global `ValidationPipe` (`forbidNonWhitelisted`) blocks mass assignment; 256 KB body limits defend against payload DoS (`413`).
+  - **Brute-Force & Enumeration Defense**: Constant-time dummy bcrypt checks prevent email timing enumeration; 5 consecutive failed logins trigger a 15-minute lockout (`429 ACCOUNT_TEMPORARILY_LOCKED`) recorded in `AuditLog`, layered atop per-route NestJS rate throttling and Vercel platform DDoS protection.
+  - **Role & WebSocket PHI Isolation**: Server-side ownership checks isolate patient records (`403`), Lab Techs cannot approve or publish reports (`403`), patients cannot view unapproved values or PDFs (`403`), public kiosks strip all patient PHI, and Socket.IO staff queue rooms reject `PATIENT` subscriptions.
 
-### F. Versioned REST API + OpenAPI (+ Socket.IO) Over GraphQL
-- **Decision**: Expose a versioned REST API (`/api/v1/*`) documented with OpenAPI 3.0 / Swagger (`/api/docs`) alongside Socket.IO for live push updates.
-- **Benefits**: Native HTTP semantics for concurrency (`409 Conflict`), idempotency headers (`Idempotency-Key`, `X-Idempotent-Replayed`), tracing (`X-Correlation-Id`), direct binary streaming of verified clinical PDFs (`application/pdf`), and predictable per-endpoint RBAC and rate-limiting without GraphQL query-depth DoS or resolver N+1 risk.
-- **Trade-off**: Composite pages (e.g., Patient Portal) issue parallel REST fetches via `Promise.all` rather than a single custom projection query; a GraphQL BFF can cleanly wrap these NestJS services later if mobile apps require dynamic field selection.
-
----
-
-## 4.1 Failure Modes & Edge-Case Recovery Playbook
-
-| Real-World Failure / Edge Case | How CareGrid Handles & Recovers |
-| :--- | :--- |
-| **10 patients click the same slot at once** | `pg_advisory_xact_lock` + PostgreSQL partial unique index `uniq_active_doctor_slot` → strictly 1 `201 Created`, 9 `409 SLOT_ALREADY_BOOKED`. |
-| **Double-click or Wi-Fi drop retries POST** | `Idempotency-Key` interceptor replays the cached response (`X-Idempotent-Replayed: true`) with zero duplicate bookings or charges; mismatched payloads fail with `409`. |
-| **Two lab techs edit the same test simultaneously** | Conditional `UPDATE ... WHERE version = expectedVersion` returns `409 OPTIMISTIC_LOCK_CONFLICT` + latest server state & editor metadata; UI opens side-by-side Conflict Resolution Modal. |
-| **Operation crashes halfway through a multi-step flow** | Booking+Invoice+Outbox+Audit, Disruption Cascades, and Billing Ledger writes run inside `prisma.$transaction()` — PostgreSQL rolls back cleanly leaving zero partial rows. |
-| **External SMS/Email gateway returns HTTP 503** | Transactional Outbox decouples delivery from clinical writes, retries with exponential backoff (`6s`, `18s`, `54s`), isolates exhausted items as `FAILED`, and allows Admin 1-click Retry. |
-| **Stolen refresh cookie replayed after rotation** | SHA-256 hashed refresh rotation detects replay (`revokedAt !== null`), immediately revokes the entire `familyId`, logs `AUTH_REFRESH_REUSE_REVOKED_FAMILY`, and forces re-authentication. |
-| **Patient steps away from waiting room & misses call** | Marked `SKIPPED`; upon return, **Fair Grace Re-Entry** inserts them behind the next 1 waiting patient (`priorityOrder` interpolation) instead of losing their appointment. |
+### F. Versioned REST API + Socket.IO Over GraphQL
+- **Decision**: Implemented a versioned REST API (`/api/v1/*`) with Socket.IO push channels rather than GraphQL.
+- **Benefits**: Direct alignment with HTTP concurrency and idempotency semantics (`409 Conflict`, `Idempotency-Key`, `X-Correlation-Id`), native binary streaming for clinical PDFs (`application/pdf`), and predictable per-route RBAC and throttling without GraphQL query-depth DoS risk.
+- **Trade-off**: Composite portals fetch independent resources in parallel via `Promise.all` rather than a single dynamic projection query.
 
 ---
 
-## 5. Business Assumptions & Trade-Offs
+## 5. Business Assumptions and Trade-Offs
 
-1. **Currency & Regional Context**: Priced in BDT with three representative branches (`Dhaka Central`, `Chattogram Bay`, `Sylhet Green`), while keeping currency/timezone cleanly configurable.
-2. **Global Patient Uniqueness Key**: Mobile phone number (normalized) and optional National ID act as global deduplication keys across branches; in production, OTP verification or national health ID integration would harden identity merging.
-3. **Grace Re-Entry Queue Policy**: When a checked-in patient temporarily leaves and is marked `SKIPPED`, returning places them behind the next 1 waiting patient (`priorityOrder` interpolation)—balancing fairness for waiting patients against compassion for returning patients.
-4. **Discount & Refund Authority**: Front-desk receptionists are capped at 15% discounts and cannot issue refunds directly; higher discounts and refunds require `SUPER_ADMIN` approval with a mandatory reason.
-5. **Simulated External Gateways**: SMS/Email gateways are simulated via the live Notification Outbox & Failure Simulator so evaluators can verify delivery, backoff, dead-letter handling, and retry without paid third-party credentials.
+1. **Regional & Currency Defaults**: Seeded with three fictional campuses (`DHK-01` Dhaka Central, `CTG-01` Chattogram Bay, `SYL-01` Sylhet Green) and BDT pricing; branches, timezones, and currency formatting are data-driven.
+2. **Global Patient Deduplication**: Normalized mobile phone number (and optional National ID) enforces a single global Patient MRN across branches. Production deployment would add SMS OTP verification or national health ID linking for identity merges.
+3. **Fair Grace Re-Entry Queue Policy**: When a patient temporarily leaves the waiting room and is marked `SKIPPED`, returning places them behind the next 1 waiting patient (`priorityOrder` interpolation)—fair to those waiting while preventing lost visits.
+4. **Financial Separation of Duties**: Receptionists are capped at 15% discounts with mandatory justification and cannot issue refunds; higher discounts and all refunds require `SUPER_ADMIN` approval.
+5. **Simulated External Notification Gateways**: SMS/Email dispatch is simulated inside the live Transactional Outbox (with a built-in failure simulator) so evaluators can verify backoff, dead-letter isolation, and 1-click recovery without paid third-party credentials.
 
 ---
 
 ## 6. How CareGrid Addresses the Selected Business Challenges
 
-| Scenario Challenge | CareGrid Implementation | Verification Proof |
+| Business Challenge | CareGrid Solution | Automated Verification Proof |
 | :--- | :--- | :--- |
-| Double-booked slots | `pg_advisory_xact_lock` + PostgreSQL partial unique index + `Idempotency-Key` | E2E test: 10 simultaneous requests → 1 `201`, 9 `409` |
-| Blind queue & missed turns | Live Socket.IO queues, rolling ETA, grace re-entry, PHI-free `/kiosk/[branchCode]` | E2E test + multi-tab live WS updates |
-| Doctor emergency schedule changes | One-click Schedule Override Cascade flagging bookings + computing next slots + outbox alerts | E2E test verifying atomic cascade & 1-click recovery |
-| Lab sample tracking & Pathologist review | 7-state server-enforced state machine + accession IDs + PDFKit verified reports | E2E test proving `403` on Lab Tech approve & unapproved PDF |
-| Simultaneous edits & accountability | `version` OCC returning `409` + Conflict Resolution Modal + immutable `AuditLog` diff inspector | E2E test proving Tech 2 gets `409` without overwriting Tech 1 |
-| Financial complexity (partial pay, discounts, refunds) | Row-locked ACID `Invoice` + append-only `PaymentTransaction` ledger | E2E test verifying overpayment, discount cap, and over-refund rejections |
-| Cross-branch duplicate registration | Global `MRN` registry with cross-branch phone lookup & duplicate conflict guidance | E2E test rejecting cross-branch duplicate with existing MRN |
-| Management visibility | Live SQL-aggregated Multi-Branch Analytics dashboard (no manual spreadsheets) | E2E test + interactive Branch Scorecard & Recharts dashboard |
+| Double-booked appointment slots | `pg_advisory_xact_lock` + partial unique index + `Idempotency-Key` | E2E test: 10 parallel requests → 1 `201 Created`, 9 `409 SLOT_ALREADY_BOOKED` |
+| Blind waiting room & missed turns | Live Socket.IO queue tokens, rolling ETA, grace re-entry, PHI-free `/kiosk/[branchCode]` | E2E test verifying monotonic tokens & zero PHI on kiosk feed |
+| Emergency doctor schedule changes | Atomic Schedule Override Cascade flagging bookings, suggesting next slots & queuing alerts | E2E test confirming disruption cascade, slot blocking & 1-click recovery |
+| Lab tracking, verification & report access | 7-state server state machine, accession IDs, Pathologist dual-control & official PDFKit vault | E2E test proving `403` on Lab Tech approval & unapproved PDF download |
+| Simultaneous edits & audit accountability | `version` OCC (`409`) + side-by-side Conflict Resolution Modal + immutable before/after `AuditLog` | E2E test proving concurrent edit conflict on lab results & patient profiles |
+| Billing errors, partial payments & refunds | Row-locked ACID `Invoice` + append-only `PaymentTransaction` ledger + discount caps | E2E test verifying overpayment, discount cap & over-refund rejections |
+| Cross-branch duplicate registration | Global `MRN` registry with cross-branch phone lookup & duplicate rejection | E2E test returning `409 PATIENT_ALREADY_REGISTERED_GLOBALLY` with existing MRN |
+| Management & SLA visibility | Live SQL-aggregated Multi-Branch Analytics, Lab SLA overdue tracking & CSV export | E2E test validating branch scorecards & date-range filtering |
+| Privacy & web attack defense | RBAC, patient isolation, CSRF/XSS/SQLi/DoS/brute-force controls & strict CSP/HSTS | E2E Suite 10 verifying all 8 active attack vectors & security headers (13/13 E2E pass) |
 
 ---
 
-## 7. Known Limitations & Potential Future Improvements
+## 7. Known Limitations and Potential Future Improvements
 
-1. **Multi-Instance WebSocket Scaling**: The current Socket.IO gateway runs in-process on a single NestJS instance. For multi-region/horizontal scaling, attach the `@socket.io/redis-adapter` backed by Redis Pub/Sub.
-2. **External Storage & Digital Signatures for PDFs**: PDFs are generated dynamically on demand from verified database records with an integrity hash; at high volume, approved PDFs should be rendered once, signed with an X.509 clinical certificate, and archived in encrypted object storage (S3/GCS) with short-lived pre-signed URLs.
-3. **Dedicated Outbox / Queue Infrastructure**: Polling PostgreSQL with `FOR UPDATE SKIP LOCKED` scales comfortably to thousands of notifications per minute; at enterprise scale, bridge the outbox table to BullMQ/Redis or Kafka + real SMS/Email providers (Twilio/SendGrid).
-4. **HL7 / FHIR & Lab Analyzer Integration**: Adding bidirectional HL7 v2 / ASTM analyzer interfaces would automate analyte ingestion directly from hematology/biochemistry machines, further reducing manual transcription errors.
-5. **Field-Level PHI Encryption & Compliance**: Add KMS-backed envelope encryption for National IDs and clinical notes at rest, automated audit log archival to WORM storage, and MFA (TOTP) for clinician/admin accounts.
+1. **Multi-Instance WebSocket Scaling**: Socket.IO currently runs in-process on a single NestJS server (and serverless cold instances do not hold persistent sockets). Production horizontal scaling should attach `@socket.io/redis-adapter` backed by managed Redis Pub/Sub or deploy the API tier on stateful containers (Dockerfile and `render.yaml` are included).
+2. **Distributed Brute-Force & Rate-Limit Store**: Login lockout counters and throttler buckets currently reside in memory per instance. Moving both to Redis will enforce unified rate limits and lockouts across horizontally scaled regions.
+3. **Signed PDF Archival in Object Storage**: Verified reports are rendered dynamically from locked database records. At high volume, approved PDFs should be generated once, cryptographically signed with an X.509 clinical certificate, and stored in encrypted S3/GCS buckets served via short-lived pre-signed URLs.
+4. **Live Messaging & Dedicated Queue Infrastructure**: Connect the Transactional Outbox to BullMQ/Kafka and live SMS/Email providers (Twilio, SendGrid) with delivery webhooks.
+5. **HL7 v2 / FHIR Lab Analyzer Integration**: Automated bidirectional ingestion from hematology and biochemistry analyzers would eliminate manual result transcription and further reduce turnaround time.
+6. **Enhanced Compliance Controls**: Add KMS envelope encryption for sensitive PHI columns at rest, WORM archival for `AuditLog`, and mandatory TOTP multi-factor authentication for physicians, pathologists, and administrators.

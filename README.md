@@ -11,7 +11,8 @@
 3. **Waiting-Room Blindness & Missed Turns**: Real-time Socket.IO queue tokens with dynamic rolling consultation-time ETAs, missed-turn fair grace re-entry (`SKIPPED` → `WAITING`), and a privacy-safe public Waiting-Room TV Kiosk (`/kiosk/DHK-01`) exposing zero patient PHI.
 4. **Diagnostic Sample Chaos, Undelivered Reports & Concurrent Edits**: Guarded lab state machine (`ORDERED` → `SAMPLE_COLLECTED` → `IN_TESTING` → `RESULT_ENTERED` → `UNDER_REVIEW` → `APPROVED_PUBLISHED` / `REJECTED_RETEST`), strict Pathologist separation of duties, Optimistic Concurrency Control (`version` + HTTP `409 Conflict` resolution UI), immutable `AuditLog` before/after diffs, and server-generated clinical PDF reports.
 5. **Financial Reconciliation Errors**: Row-locked (`SELECT ... FOR UPDATE`) append-only `Invoice` + `PaymentTransaction` ledger supporting partial payments, role-capped discounts with mandatory justification, overpayment/over-refund rejection, and idempotent refunds.
-6. **Cross-Branch Re-Registration & Executive Visibility**: Single global Patient MRN (`MRN-YYYY-XXXXXX`) recognized across all branches (`DHK-01`, `CTG-01`, `SYL-01`) + live SQL-aggregated branch-wise operational and financial analytics.
+6. **Cross-Branch Re-Registration & Executive Visibility**: Single global Patient MRN (`MRN-YYYY-XXXXXX`) recognized across all branches (`DHK-01`, `CTG-01`, `SYL-01`) + live SQL-aggregated branch-wise operational and financial analytics with Lab SLA tracking and CSV export.
+7. **Production Attack Defenses & Privacy**: Strict Next.js CSP/HSTS/Frame/COOP/CORP headers, OpenAPI hidden from the public frontend UI, CSRF origin checks (`403`), stored XSS & prototype-pollution sanitization, `ParseUUIDPipe` SQLi/param guards, 256 KB body DoS caps (`413`), constant-time login with 5-attempt brute-force lockout (`429`), PHI `Cache-Control: no-store`, and WebSocket PHI room isolation.
 
 ---
 
@@ -108,15 +109,16 @@ npm run typecheck
 npm run build
 ```
 
-Key behaviors verified automatically:
+Key behaviors verified automatically (2/2 unit tests + 13/13 E2E tests):
 - **10 parallel competing bookings** for the exact same doctor/branch/slot → strictly **1** `201 Created` and **9** `409 SLOT_ALREADY_BOOKED`.
 - **`Idempotency-Key` replay** on booking & payments without duplicate records.
 - **Refresh-token rotation & reuse-attack detection** revoking the full session family.
 - **Doctor emergency schedule override cascade** atomically disrupting bookings, suggesting alternatives, and blocking new bookings in the override window.
 - **Concurrent check-ins** generating unique monotonic tokens + **PHI-free Kiosk feed**.
-- **Optimistic Concurrency Control (HTTP 409)** on concurrent lab result entry + **Pathologist separation of duties** (`403` when Lab Tech attempts approval) + **PDF verification gate**.
+- **Optimistic Concurrency Control (HTTP 409)** on concurrent lab result entry & patient profile edits + **Pathologist separation of duties** (`403` when Lab Tech attempts approval) + **PDF verification gate**.
 - **Row-locked financial ledger** enforcing overpayment rejection, 15% receptionist discount cap, and over-refund rejection.
-- **Cross-branch duplicate registration prevention** and **patient-to-patient privacy isolation (`403`)**.
+- **Cross-branch duplicate registration prevention**, **patient-to-patient privacy isolation (`403`)**, **outbox dead-letter recovery**, and **ACID mid-transaction rollback**.
+- **Production attack defenses**: strict security & PHI `no-store` headers, SQLi/malformed UUID blocking (`400`), mass-assignment rejection (`400`), XSS sanitization preserving clinical inequalities, CSRF `Origin` mismatch blocking (`403`), weak-password rejection (`400`), 256 KB payload DoS cap (`413`), and 5-attempt brute-force lockout (`429`).
 
 ---
 
