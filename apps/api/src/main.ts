@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 export function configureApp(app: INestApplication) {
-  // Trust reverse proxy headers (Render / Railway / Vercel) for accurate req.ip throttling & audit logs
+  // Trust reverse proxy headers (Vercel / Render / Railway) for accurate req.ip throttling & audit logs
   const httpAdapter = app.getHttpAdapter();
   const expressApp = httpAdapter?.getInstance?.();
   if (expressApp && typeof expressApp.set === 'function') {
@@ -15,6 +15,7 @@ export function configureApp(app: INestApplication) {
 
   app.use(
     helmet({
+      contentSecurityPolicy: false,
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );
@@ -22,7 +23,8 @@ export function configureApp(app: INestApplication) {
 
   const corsOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000')
     .split(',')
-    .map((o) => o.trim());
+    .map((o) => o.trim())
+    .filter(Boolean);
 
   app.enableCors({
     origin: corsOrigins,
@@ -69,6 +71,26 @@ export function configureApp(app: INestApplication) {
   });
 }
 
+// Warm-cached Express handler for Vercel Functions (Fluid Compute)
+let cachedServerPromise: Promise<(req: any, res: any) => void> | null = null;
+
+async function getServerlessHandler() {
+  if (!cachedServerPromise) {
+    cachedServerPromise = (async () => {
+      const app = await NestFactory.create(AppModule);
+      configureApp(app);
+      await app.init();
+      return app.getHttpAdapter().getInstance();
+    })();
+  }
+  return cachedServerPromise;
+}
+
+export default async function handler(req: any, res: any) {
+  const expressInstance = await getServerlessHandler();
+  return expressInstance(req, res);
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   configureApp(app);
@@ -79,6 +101,6 @@ async function bootstrap() {
   console.log(`[caregrid-api] OpenAPI Swagger UI at http://localhost:${port}/api/docs`);
 }
 
-if (process.env.NODE_ENV !== 'test') {
+if (require.main === module && process.env.VERCEL !== '1') {
   void bootstrap();
 }

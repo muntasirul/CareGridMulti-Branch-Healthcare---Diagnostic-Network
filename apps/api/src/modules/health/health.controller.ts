@@ -12,6 +12,17 @@ export class HealthController {
   @Get()
   @ApiOperation({ summary: 'Health & PostgreSQL readiness check endpoint' })
   async health() {
+    if (!process.env.DATABASE_URL) {
+      return {
+        status: 'degraded',
+        service: 'caregrid-api',
+        database: 'not_configured',
+        message: 'Connect a PostgreSQL database (DATABASE_URL) to enable persistence and login.',
+        uptimeSeconds: Math.round(process.uptime()),
+        timestamp: new Date().toISOString(),
+      };
+    }
+
     const start = Date.now();
     await this.prisma.$queryRaw`SELECT 1`;
     const dbLatencyMs = Date.now() - start;
