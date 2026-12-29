@@ -251,13 +251,13 @@ export default function AdminExecutivePage() {
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey="netBilled" name="Net Billed" fill="#0B556E" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="netCollected" name="Net Collected" fill="#15803D" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="netBilled" name="Net Billed" fill="#0057B8" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="netCollected" name="Net Collected" fill="#1B7F55" radius={[4, 4, 0, 0]} />
                     <Bar
                       dataKey="outstandingReceivables"
                       name="Receivables"
                       fill="#D97706"
-                      radius={[3, 3, 0, 0]}
+                      radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>

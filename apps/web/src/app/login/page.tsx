@@ -3,10 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Activity, ArrowLeft, KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
+import { ArrowLeft, KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
 import { useToast } from '@/providers/toast-provider';
 import { getDefaultRouteForRole } from '@/lib/format';
+import { CareGridLogo } from '@/components/brand-mark';
 import { Button, Panel } from '@/components/ui/primitives';
 
 const DEMO_ACCOUNTS = [
@@ -14,25 +15,25 @@ const DEMO_ACCOUNTS = [
     role: 'Patient',
     name: 'Amina Rahman (MRN-2026-000101)',
     email: 'patient@caregrid.health',
-    scope: 'Cross-branch reports, live queue token A-003, booking',
+    scope: 'Cross-branch verified lab PDFs, live queue token A-003, slot booking',
   },
   {
     role: 'Receptionist',
     name: 'Nadia Sultana',
     email: 'reception@caregrid.health',
-    scope: 'Dhaka Central • Global patient search, check-in, queue & billing',
+    scope: 'Dhaka Central • Unified patient lookup, check-in, queue & billing',
   },
   {
     role: 'Doctor',
     name: 'Dr. Mahmudur Rahman (Cardiology)',
     email: 'doctor@caregrid.health',
-    scope: 'Live consult queue, order lab tests, emergency disruption cascade',
+    scope: 'Chamber queue, cross-branch patient chart, lab orders & disruption cascade',
   },
   {
     role: 'Lab Tech',
     name: 'Kamrul Hasan',
     email: 'labtech@caregrid.health',
-    scope: 'Sample accession, structured result entry & OCC conflict handling',
+    scope: 'Sample accession, structured result entry & 409 OCC conflict testing',
   },
   {
     role: 'Pathologist',
@@ -44,7 +45,7 @@ const DEMO_ACCOUNTS = [
     role: 'Super Admin',
     name: 'Dr. Farhana Kabir',
     email: 'admin@caregrid.health',
-    scope: 'All branches • Executive analytics, refunds, audit diffs & outbox retry',
+    scope: 'All branches • Multi-branch analytics, refunds, audit diffs & outbox retry',
   },
 ];
 
@@ -58,7 +59,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState('CareGrid@2026');
   const [submitting, setSubmitting] = useState(false);
 
-  // Patient self-registration fields
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
@@ -80,15 +80,15 @@ export default function LoginPage() {
       const signedIn = await login(email, password);
       pushToast({
         tone: 'success',
-        title: `Signed in as ${signedIn.fullName}`,
-        description: `Redirecting to your clinical workspace.`,
+        title: `Welcome, ${signedIn.fullName}`,
+        description: 'Opening your CareGrid clinical workspace.',
       });
       router.push(getDefaultRouteForRole(signedIn.role));
     } catch (err: any) {
       pushToast({
         tone: 'error',
-        title: 'Authentication failed',
-        description: err?.message || 'Please check your credentials.',
+        title: 'Sign-in unsuccessful',
+        description: err?.message || 'Please verify your email and password.',
       });
     } finally {
       setSubmitting(false);
@@ -105,8 +105,8 @@ export default function LoginPage() {
     } catch (err: any) {
       pushToast({
         tone: 'error',
-        title: 'Demo login failed',
-        description: err?.message || 'Ensure the CareGrid API server is running.',
+        title: 'Demo sign-in failed',
+        description: err?.message || 'Ensure the CareGrid API is running on port 4000.',
       });
     } finally {
       setSubmitting(false);
@@ -128,15 +128,15 @@ export default function LoginPage() {
       });
       pushToast({
         tone: 'success',
-        title: 'Global Patient MRN Activated',
-        description: `Welcome, ${created.fullName}. Your CareGrid ID works across all branches.`,
+        title: 'Unified Global MRN Activated',
+        description: `Welcome, ${created.fullName}. Your ID is active across all branches.`,
       });
       router.push('/patient');
     } catch (err: any) {
       pushToast({
         tone: 'error',
-        title: 'Registration failed',
-        description: err?.message || 'Please review the fields.',
+        title: 'Registration error',
+        description: err?.message || 'Please review your information.',
       });
     } finally {
       setSubmitting(false);
@@ -145,63 +145,63 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col">
-      <header className="bg-surface border-b border-line h-14 px-4 sm:px-6 flex items-center justify-between">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-          <div className="h-7 w-7 rounded bg-clinical-600 text-white flex items-center justify-center">
-            <Activity className="h-4 w-4" />
-          </div>
-          CareGrid
+      <header className="bg-surface border-b border-line h-[72px] px-4 sm:px-8 flex items-center justify-between">
+        <Link href="/">
+          <CareGridLogo subtitle="Patient & Clinical Portal" />
         </Link>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-clinical-600 hover:text-clinical-700"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Network Overview
+          <ArrowLeft className="h-4 w-4" />
+          Back to CareGrid Home
         </Link>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Auth Form */}
-        <Panel className="lg:col-span-6 p-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left: Institutional Sign-In / Registration Card */}
+        <Panel className="lg:col-span-6 p-7 sm:p-8">
           <div className="flex border-b border-line mb-6">
             <button
               type="button"
               onClick={() => setMode('login')}
-              className={`flex items-center gap-1.5 pb-3 px-1 mr-6 text-sm font-medium border-b-2 transition-colors ${
+              className={`flex items-center gap-2 pb-3.5 px-1 mr-7 text-sm font-semibold border-b-2 transition-colors ${
                 mode === 'login'
-                  ? 'border-clinical-600 text-clinical-700'
-                  : 'border-transparent text-ink-muted hover:text-ink'
+                  ? 'border-clinical-600 text-clinical-800'
+                  : 'border-transparent text-ink-muted hover:text-clinical-800'
               }`}
             >
               <KeyRound className="h-4 w-4" />
-              Portal Sign In
+              Portal Log In
             </button>
             <button
               type="button"
               onClick={() => setMode('register')}
-              className={`flex items-center gap-1.5 pb-3 px-1 text-sm font-medium border-b-2 transition-colors ${
+              className={`flex items-center gap-2 pb-3.5 px-1 text-sm font-semibold border-b-2 transition-colors ${
                 mode === 'register'
-                  ? 'border-clinical-600 text-clinical-700'
-                  : 'border-transparent text-ink-muted hover:text-ink'
+                  ? 'border-clinical-600 text-clinical-800'
+                  : 'border-transparent text-ink-muted hover:text-clinical-800'
               }`}
             >
               <UserPlus className="h-4 w-4" />
-              New Patient Registration
+              Create Patient Account
             </button>
           </div>
 
           {mode === 'login' ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <h1 className="text-lg font-semibold text-ink">Sign in to CareGrid</h1>
-                <p className="text-xs text-ink-muted mt-0.5">
-                  Protected with short-lived JWT tokens and rotating HttpOnly refresh sessions.
+                <h1 className="font-serif text-2xl font-semibold text-clinical-800">
+                  Log in to CareGrid
+                </h1>
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
+                  Secured with short-lived access JWTs, rotating HttpOnly refresh cookies, and
+                  token-family replay protection.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink-secondary mb-1">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -209,13 +209,13 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm text-ink focus:border-clinical-600"
+                  className="w-full rounded-xl border border-line-strong bg-white px-4 py-2.5 text-sm text-ink focus:border-clinical-600"
                   placeholder="name@caregrid.health"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink-secondary mb-1">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                   Password
                 </label>
                 <input
@@ -223,45 +223,50 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm text-ink focus:border-clinical-600"
+                  className="w-full rounded-xl border border-line-strong bg-white px-4 py-2.5 text-sm text-ink focus:border-clinical-600"
                 />
               </div>
 
-              <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? 'Signing in…' : 'Sign In'}
-              </Button>
+              <div className="pt-1">
+                <Button type="submit" disabled={submitting} className="w-full">
+                  {submitting ? 'Verifying credentials…' : 'Log In'}
+                </Button>
+              </div>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="space-y-3.5">
               <div>
-                <h1 className="text-lg font-semibold text-ink">Create Unified Patient Account</h1>
-                <p className="text-xs text-ink-muted mt-0.5">
-                  Issues one global MRN recognized across Dhaka, Chattogram, and Sylhet branches.
+                <h1 className="font-serif text-2xl font-semibold text-clinical-800">
+                  Create your unified Patient ID
+                </h1>
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
+                  One CareGrid MRN connects your appointments and verified reports across Dhaka,
+                  Chattogram, and Sylhet.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-ink-secondary mb-1">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
                     Full Name
                   </label>
                   <input
                     required
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
-                    className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm"
                     placeholder="e.g. Samira Kabir"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink-secondary mb-1">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
                     Mobile Phone
                   </label>
                   <input
                     required
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
-                    className="w-full rounded-md border border-line-strong px-3 py-2 text-sm font-mono"
+                    className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm font-mono"
                     placeholder="+88017..."
                   />
                 </div>
@@ -269,7 +274,7 @@ export default function LoginPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-ink-secondary mb-1">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
                     Email Address
                   </label>
                   <input
@@ -277,11 +282,11 @@ export default function LoginPage() {
                     required
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
-                    className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink-secondary mb-1">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
                     Password (min 8 chars)
                   </label>
                   <input
@@ -290,14 +295,14 @@ export default function LoginPage() {
                     required
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-ink-secondary mb-1">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
                     Date of Birth
                   </label>
                   <input
@@ -305,17 +310,17 @@ export default function LoginPage() {
                     required
                     value={regDob}
                     onChange={(e) => setRegDob(e.target.value)}
-                    className="w-full rounded-md border border-line-strong px-2.5 py-2 text-xs font-mono"
+                    className="w-full rounded-xl border border-line-strong px-3 py-2 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink-secondary mb-1">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
                     Gender
                   </label>
                   <select
                     value={regGender}
                     onChange={(e) => setRegGender(e.target.value)}
-                    className="w-full rounded-md border border-line-strong px-2.5 py-2 text-xs bg-white"
+                    className="w-full rounded-xl border border-line-strong px-3 py-2 text-xs bg-white"
                   >
                     <option value="Female">Female</option>
                     <option value="Male">Male</option>
@@ -323,13 +328,13 @@ export default function LoginPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink-secondary mb-1">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
                     Blood Group
                   </label>
                   <select
                     value={regBlood}
                     onChange={(e) => setRegBlood(e.target.value)}
-                    className="w-full rounded-md border border-line-strong px-2.5 py-2 text-xs bg-white"
+                    className="w-full rounded-xl border border-line-strong px-3 py-2 text-xs bg-white"
                   >
                     {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((bg) => (
                       <option key={bg} value={bg}>
@@ -340,24 +345,26 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? 'Creating Account…' : 'Register & Access Portal'}
-              </Button>
+              <div className="pt-1">
+                <Button type="submit" disabled={submitting} className="w-full">
+                  {submitting ? 'Creating Account…' : 'Create Patient Account'}
+                </Button>
+              </div>
             </form>
           )}
         </Panel>
 
-        {/* Right: Evaluator 6-Role Demo Access Matrix */}
+        {/* Right: Role-Based Evaluation Access Directory */}
         <Panel className="lg:col-span-6 overflow-hidden">
-          <div className="px-5 py-3.5 bg-slate-50/80 border-b border-line flex items-center justify-between">
+          <div className="px-6 py-4 bg-clinical-800 text-white flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-clinical-600" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-ink">
-                Role-Based Evaluation Accounts
+              <ShieldCheck className="h-4 w-4 text-[#8CC5FF]" />
+              <span className="font-serif text-base font-medium">
+                Role-Based Evaluation Directory
               </span>
             </div>
-            <span className="text-[11px] font-mono text-ink-muted">
-              Password: <strong className="text-ink">CareGrid@2026</strong>
+            <span className="text-xs font-mono text-blue-200">
+              Password: <strong className="text-white">CareGrid@2026</strong>
             </span>
           </div>
 
@@ -365,17 +372,19 @@ export default function LoginPage() {
             {DEMO_ACCOUNTS.map((acc) => (
               <div
                 key={acc.email}
-                className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                className="px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-clinical-50/40 transition-colors"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-clinical-50 text-clinical-800 border border-clinical-200">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-clinical-50 text-clinical-700 border border-clinical-200">
                       {acc.role}
                     </span>
-                    <span className="text-xs font-semibold text-ink truncate">{acc.name}</span>
+                    <span className="text-xs font-semibold text-clinical-800 truncate">
+                      {acc.name}
+                    </span>
                   </div>
-                  <p className="text-[11px] font-mono text-ink-muted mt-0.5">{acc.email}</p>
-                  <p className="text-[11px] text-ink-secondary mt-0.5">{acc.scope}</p>
+                  <p className="text-[11px] font-mono text-ink-muted mt-1">{acc.email}</p>
+                  <p className="text-[11.5px] text-ink-secondary mt-0.5">{acc.scope}</p>
                 </div>
                 <Button
                   type="button"
@@ -385,7 +394,7 @@ export default function LoginPage() {
                   onClick={() => void handleQuickSignIn(acc.email)}
                   className="shrink-0"
                 >
-                  Sign In
+                  Log In
                 </Button>
               </div>
             ))}

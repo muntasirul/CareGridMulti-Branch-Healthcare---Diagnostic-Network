@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, IBM_Plex_Mono } from 'next/font/google';
+import { Inter, Source_Serif_4, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/providers/auth-provider';
 import { SocketProvider } from '@/providers/socket-provider';
@@ -11,6 +11,13 @@ const inter = Inter({
   display: 'swap',
 });
 
+const sourceSerif = Source_Serif_4({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
@@ -19,9 +26,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CareGrid — Clinical & Diagnostic Operations Platform',
+  title: 'CareGrid Clinic — Multi-Branch Healthcare & Diagnostic Center',
   description:
-    'Multi-branch healthcare appointment scheduling, real-time patient queue management, verified clinical diagnostics, and transactional billing.',
+    'Trusted multi-branch clinical consultations, live queue transparency, verified diagnostic reports, and audited patient billing across Dhaka, Chattogram, and Sylhet.',
 };
 
 export default function RootLayout({
@@ -30,8 +37,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${ibmPlexMono.variable}`}>
-      <body className="font-sans bg-canvas text-ink min-h-screen">
+    <html
+      lang="en"
+      className={`${inter.variable} ${sourceSerif.variable} ${ibmPlexMono.variable}`}
+    >
+      <body className="font-sans bg-canvas text-ink min-h-screen leading-relaxed">
         <ToastProvider>
           <AuthProvider>
             <SocketProvider>{children}</SocketProvider>

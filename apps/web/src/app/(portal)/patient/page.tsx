@@ -293,8 +293,8 @@ export default function PatientPortalPage() {
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="rounded-lg bg-clinical-600 text-white px-4 py-3 text-center min-w-[100px]">
-                    <p className="text-[10px] uppercase tracking-wider text-clinical-100">
+                  <div className="rounded-2xl bg-clinical-800 text-white px-5 py-3.5 text-center min-w-[112px]">
+                    <p className="text-[10px] uppercase tracking-wider text-blue-200">
                       Your Token
                     </p>
                     <p className="font-mono text-2xl font-bold tabular-nums mt-0.5">

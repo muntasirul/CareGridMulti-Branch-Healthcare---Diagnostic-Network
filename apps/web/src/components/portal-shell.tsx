@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Activity,
   BarChart3,
   Bell,
   Building2,
@@ -23,6 +22,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useSocket, useSocketEvent } from '@/providers/socket-provider';
 import { apiRequest } from '@/lib/api';
 import { formatDateTime, formatRoleLabel } from '@/lib/format';
+import { CareGridLogo } from './brand-mark';
 import { StatusBadge } from './ui/primitives';
 
 interface NavItem {
@@ -33,24 +33,14 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  {
-    href: '/patient',
-    label: 'Patient Portal',
-    icon: UserCheck,
-    roles: ['PATIENT'],
-  },
+  { href: '/patient', label: 'Patient Portal', icon: UserCheck, roles: ['PATIENT'] },
   {
     href: '/reception',
     label: 'Reception & Queue',
     icon: ClipboardList,
     roles: ['RECEPTIONIST', 'SUPER_ADMIN'],
   },
-  {
-    href: '/doctor',
-    label: 'Doctor Console',
-    icon: Stethoscope,
-    roles: ['DOCTOR', 'SUPER_ADMIN'],
-  },
+  { href: '/doctor', label: 'Doctor Console', icon: Stethoscope, roles: ['DOCTOR', 'SUPER_ADMIN'] },
   {
     href: '/lab',
     label: 'Diagnostics & Lab',
@@ -99,12 +89,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     void loadNotifications();
   }, [loadNotifications]);
 
-  useSocketEvent('notification.created', () => {
-    void loadNotifications();
-  });
-  useSocketEvent('schedule.disrupted', () => {
-    void loadNotifications();
-  });
+  useSocketEvent('notification.created', () => void loadNotifications());
+  useSocketEvent('schedule.disrupted', () => void loadNotifications());
 
   if (loading || !user) {
     return (
@@ -121,23 +107,17 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex bg-canvas text-ink">
-      {/* Institutional Left Sidebar */}
-      <aside className="hidden md:flex md:flex-col w-64 shrink-0 border-r border-line bg-surface">
-        <div className="h-14 px-5 flex items-center gap-2.5 border-b border-line">
-          <div className="h-7 w-7 rounded bg-clinical-600 text-white flex items-center justify-center">
-            <Activity className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold tracking-tight leading-none text-ink">
-              CareGrid
-            </p>
-            <p className="text-[11px] text-ink-muted mt-0.5">Clinical Network</p>
-          </div>
+      {/* Mayo Clinic–Inspired Institutional Navigation Rail */}
+      <aside className="hidden md:flex md:flex-col w-68 shrink-0 border-r border-line bg-surface">
+        <div className="h-[68px] px-5 flex items-center border-b border-line">
+          <Link href="/">
+            <CareGridLogo subtitle="Clinical & Diagnostics" />
+          </Link>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            Clinical Workspaces
+        <nav className="flex-1 px-3.5 py-5 space-y-1 overflow-y-auto">
+          <p className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+            Care Workspaces
           </p>
           {visibleNav.map((item) => {
             const active = pathname.startsWith(item.href);
@@ -146,10 +126,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-clinical-50 text-clinical-700 border border-clinical-200/80'
-                    : 'text-ink-secondary hover:bg-slate-100/80 border border-transparent'
+                    ? 'bg-clinical-50 text-clinical-600 font-semibold'
+                    : 'text-ink-secondary hover:bg-canvas hover:text-clinical-800'
                 }`}
               >
                 <Icon
@@ -160,23 +140,23 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             );
           })}
 
-          <div className="pt-5">
-            <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              Public Displays & Docs
+          <div className="pt-6 mt-4 border-t border-line/80">
+            <p className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              Campus Displays & API
             </p>
             <Link
               href={`/kiosk/${branchCode}`}
               target="_blank"
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-ink-secondary hover:bg-slate-100/80"
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-canvas hover:text-clinical-800"
             >
               <MonitorPlay className="h-4 w-4 text-ink-muted" />
-              Waiting Room TV ({branchCode})
+              Waiting-Room Board ({branchCode})
             </Link>
             <a
               href="http://localhost:4000/api/docs"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-ink-secondary hover:bg-slate-100/80"
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-canvas hover:text-clinical-800"
             >
               <Building2 className="h-4 w-4 text-ink-muted" />
               OpenAPI Swagger Docs
@@ -184,20 +164,21 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        <div className="p-3.5 border-t border-line bg-slate-50/60">
+        {/* Signed-in Identity Card */}
+        <div className="p-4 border-t border-line bg-clinical-800 text-white">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-ink truncate">{user.fullName}</p>
-              <p className="text-[11px] text-ink-muted truncate">
+              <p className="text-xs font-semibold text-white truncate">{user.fullName}</p>
+              <p className="text-[11px] text-blue-200 truncate mt-0.5">
                 {formatRoleLabel(user.role)}
               </p>
               {user.branch && (
-                <p className="text-[11px] font-mono text-clinical-700 mt-0.5 truncate">
+                <p className="text-[11px] font-mono text-[#8CC5FF] mt-1 truncate">
                   {user.branch.code} • {user.branch.city}
                 </p>
               )}
               {user.patientProfile && (
-                <p className="text-[11px] font-mono text-clinical-700 mt-0.5">
+                <p className="text-[11px] font-mono text-[#8CC5FF] mt-1">
                   {user.patientProfile.mrn}
                 </p>
               )}
@@ -208,7 +189,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 await logout();
                 router.push('/login');
               }}
-              className="p-1.5 rounded-md text-ink-muted hover:text-red-700 hover:bg-red-50 transition-colors"
+              className="p-1.5 rounded-full text-blue-200 hover:text-white hover:bg-white/10 transition-colors"
               title="Sign out"
             >
               <LogOut className="h-4 w-4" />
@@ -219,28 +200,27 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Utility Header */}
-        <header className="h-14 shrink-0 bg-surface border-b border-line px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+        {/* Clean White Top Clinical Bar */}
+        <header className="h-[68px] shrink-0 bg-surface border-b border-line px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
-            <Link href="/" className="md:hidden font-semibold text-sm text-clinical-700">
-              CareGrid
+            <Link href="/" className="md:hidden">
+              <CareGridLogo />
             </Link>
-            <div className="hidden sm:flex items-center gap-2 text-xs text-ink-muted">
-              <span className="font-medium text-ink">
-                {user.branch ? user.branch.name : 'CareGrid Multi-Branch Network'}
+            <div className="hidden sm:flex items-center gap-2.5 text-xs">
+              <span className="font-semibold text-clinical-800">
+                {user.branch ? user.branch.name : 'CareGrid Multi-Branch Medical Network'}
               </span>
-              <span>•</span>
-              <span>{formatRoleLabel(user.role)}</span>
+              <span className="text-line-strong">|</span>
+              <span className="text-ink-muted">{formatRoleLabel(user.role)}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Live Socket Telemetry Indicator */}
             <div
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${
                 wsStatus === 'connected'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-amber-200 bg-amber-50 text-amber-800'
+                  ? 'border-emerald-200 bg-emerald-50 text-[#1B7F55]'
+                  : 'border-amber-200 bg-amber-50 text-[#8A5A00]'
               }`}
             >
               {wsStatus === 'connected' ? (
@@ -248,18 +228,18 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               ) : (
                 <WifiOff className="h-3 w-3" />
               )}
-              <span>{wsStatus === 'connected' ? 'Live Sync' : 'Reconnecting'}</span>
+              <span>{wsStatus === 'connected' ? 'Live Sync Active' : 'Reconnecting'}</span>
             </div>
 
             <button
               type="button"
               onClick={() => setNotifOpen(true)}
-              className="relative inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-slate-50"
+              className="relative inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white px-3.5 py-1.5 text-xs font-medium text-clinical-800 hover:bg-clinical-50 transition-colors"
             >
-              <Bell className="h-3.5 w-3.5" />
+              <Bell className="h-3.5 w-3.5 text-clinical-600" />
               <span className="hidden sm:inline">Alerts</span>
               {notifications.length > 0 && (
-                <span className="ml-0.5 rounded bg-clinical-600 px-1.5 py-0.2 text-[10px] font-mono text-white">
+                <span className="ml-0.5 rounded-full bg-clinical-600 px-1.5 py-0.2 text-[10px] font-mono text-white">
                   {Math.min(notifications.length, 99)}
                 </span>
               )}
@@ -271,7 +251,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 await logout();
                 router.push('/login');
               }}
-              className="md:hidden inline-flex items-center gap-1 rounded-md border border-line px-2 py-1.5 text-xs text-ink-secondary"
+              className="md:hidden inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1.5 text-xs text-ink-secondary"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -279,15 +259,15 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Mobile Nav Strip */}
-        <div className="md:hidden flex items-center gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-2">
+        <div className="md:hidden flex items-center gap-1.5 overflow-x-auto border-b border-line bg-surface px-4 py-2.5">
           {visibleNav.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap ${
-                  active ? 'bg-clinical-600 text-white' : 'text-ink-secondary bg-slate-100'
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap ${
+                  active ? 'bg-clinical-600 text-white' : 'text-ink-secondary bg-canvas'
                 }`}
               >
                 {item.label}
@@ -296,40 +276,40 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-[1380px] w-full mx-auto">
           {children}
         </main>
       </div>
 
       {/* Notification Outbox Slide-Over */}
       {notifOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#012D61]/35">
           <div className="w-full max-w-md bg-surface h-full border-l border-line shadow-popover flex flex-col">
-            <div className="px-5 py-4 border-b border-line flex items-center justify-between">
+            <div className="px-6 py-5 border-b border-line flex items-center justify-between bg-canvas/70">
               <div>
-                <h2 className="text-sm font-semibold text-ink">
-                  Clinical Notifications & Alerts
+                <h2 className="font-serif text-base font-semibold text-clinical-800">
+                  Patient & Clinical Alerts
                 </h2>
-                <p className="text-xs text-ink-muted">
-                  Delivered via PostgreSQL Transactional Outbox
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Delivered reliably via PostgreSQL Transactional Outbox
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setNotifOpen(false)}
-                className="p-1 text-ink-muted hover:text-ink"
+                className="p-1.5 rounded-full text-ink-muted hover:text-ink hover:bg-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-line">
               {notifications.length === 0 ? (
-                <p className="p-6 text-sm text-ink-muted">No notifications yet.</p>
+                <p className="p-6 text-sm text-ink-muted">No alerts recorded yet.</p>
               ) : (
                 notifications.map((n) => (
-                  <div key={n.id} className="p-4 space-y-1.5">
+                  <div key={n.id} className="p-5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-ink">{n.title}</span>
+                      <span className="text-xs font-semibold text-clinical-800">{n.title}</span>
                       <StatusBadge status={n.status} />
                     </div>
                     <p className="text-xs text-ink-secondary leading-relaxed">{n.body}</p>
