@@ -9,7 +9,9 @@
 | **Backend API Base** | [caregrid-api.vercel.app/api/v1](https://caregrid-api.vercel.app/api/v1/health) |
 | **OpenAPI / Swagger Reference** | [caregrid-api.vercel.app/api/docs](https://caregrid-api.vercel.app/api/docs) *(API-only; intentionally hidden from the patient & staff UI)* |
 | **Database Schema & ERD** | [docs/ERD.md](https://github.com/muntasirul/CareGridMulti-Branch-Healthcare---Diagnostic-Network/blob/main/docs/ERD.md) |
+| **Tech Stack** | Next.js 15.5.31 (App Router, TypeScript, Tailwind) • NestJS 10 (REST + Socket.IO) • Supabase PostgreSQL 17 + Prisma 6 |
 | **Demo Accounts Password** | `CareGrid@2026` *(Fictional data; 1-click sign-in cards available on `/login` for all 6 roles)* |
+| **Automated Verification & CI/CD** | `2/2` unit + `13/13` real-PG E2E + `108/108` live SQA checks + 3-stage GitHub Actions CI/CD (`.github/workflows/ci-cd.yml`) |
 
 ---
 
@@ -45,9 +47,9 @@ Rather than building a wide set of shallow CRUD features (such as pharmacy stock
 
 **CareGrid** is a full-stack TypeScript monorepo (`packages/shared`, `apps/api`, `apps/web`) engineered around server-enforced clinical and financial invariants:
 
-- **Unified Frontend (`apps/web`, Next.js 15 App Router)**: Delivers six focused role-based workspaces (**Patient Portal**, **Reception & Queue Desk**, **Doctor Console**, **Diagnostics & Pathology Workbench**, **Billing Ledger**, and **Executive Analytics, Audit & Outbox Hub**) alongside a public **Waiting-Room TV Kiosk** (`/kiosk/[branchCode]`). Every screen follows one unified US academic medical center design system inspired by Mayo Clinic—pure clinical surfaces, serif headings, tabular monospace numerals for tokens, lab reference ranges, and currency, and zero visual clutter.
-- **Modular Backend API (`apps/api`, NestJS 10 + Socket.IO)**: Enforces all scheduling locks, state machines, Optimistic Concurrency Control checks, billing math, PDF report generation (PDFKit), RBAC, and attack defenses strictly on the server.
-- **Relational System of Record (PostgreSQL 17 + Prisma 6)**: Selected for strict ACID transactions, row-level locks (`FOR UPDATE` / `SKIP LOCKED`), transaction-scoped advisory locks, and conditional partial unique indexes.
+- **Unified Frontend (`apps/web`, Next.js 15.5.31 App Router)**: Delivers six focused role-based workspaces (**Patient Portal**, **Reception & Queue Desk**, **Doctor Console**, **Diagnostics & Pathology Workbench**, **Billing Ledger**, and **Executive Analytics, Audit & Outbox Hub**), a redesigned light-clinical **Waiting-Room TV Kiosk** (`/kiosk/[branchCode]`), custom Mayo Clinic `404`/error boundaries, and live signed-in profile headers across public and portal routes. Every screen follows one unified US academic medical center design system inspired by Mayo Clinic—pure clinical surfaces, serif headings, tabular monospace numerals, and zero visual clutter.
+- **Modular Backend API & Adaptive Real-Time Sync (`apps/api`, NestJS 10 + Socket.IO)**: Enforces all scheduling locks, state machines, Optimistic Concurrency Control checks, billing math, PDF report generation (PDFKit), RBAC, and attack defenses strictly on the server. Automatically uses Socket.IO on stateful hosts and switches transparently to visibility-aware **Live HTTP Sync** (20-second cycle + instant focus/online refresh) on Vercel serverless functions—eliminating stuck `Reconnecting` badges and console noise.
+- **Cloud-Managed Relational System of Record (Supabase PostgreSQL 17 + Prisma 6)**: Selected for strict ACID transactions, row-level locks (`FOR UPDATE` / `SKIP LOCKED`), transaction-scoped advisory locks, and conditional partial unique indexes. Deployed live on Vercel + Supabase (`POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` auto-detection) across all 20 relational tables.
 
 ---
 
@@ -88,10 +90,14 @@ Rather than building a wide set of shallow CRUD features (such as pharmacy stock
   - **Brute-Force & Enumeration Defense**: Constant-time dummy bcrypt checks prevent email timing enumeration; 5 consecutive failed logins trigger a 15-minute lockout (`429 ACCOUNT_TEMPORARILY_LOCKED`) recorded in `AuditLog`, layered atop per-route NestJS rate throttling and Vercel platform DDoS protection.
   - **Role & WebSocket PHI Isolation**: Server-side ownership checks isolate patient records (`403`), Lab Techs cannot approve or publish reports (`403`), patients cannot view unapproved values or PDFs (`403`), public kiosks strip all patient PHI, and Socket.IO staff queue rooms reject `PATIENT` subscriptions.
 
-### F. Versioned REST API + Socket.IO Over GraphQL
-- **Decision**: Implemented a versioned REST API (`/api/v1/*`) with Socket.IO push channels rather than GraphQL.
-- **Benefits**: Direct alignment with HTTP concurrency and idempotency semantics (`409 Conflict`, `Idempotency-Key`, `X-Correlation-Id`), native binary streaming for clinical PDFs (`application/pdf`), and predictable per-route RBAC and throttling without GraphQL query-depth DoS risk.
+### F. Versioned REST API + Adaptive Real-Time Sync Over GraphQL
+- **Decision**: Implemented a versioned REST API (`/api/v1/*`) paired with adaptive real-time synchronization (Socket.IO on stateful servers + automatic visibility-aware Live HTTP Sync on Vercel serverless functions) rather than GraphQL.
+- **Benefits**: Direct alignment with HTTP concurrency and idempotency semantics (`409 Conflict`, `Idempotency-Key`, `X-Correlation-Id`), native binary streaming for clinical PDFs (`application/pdf`), predictable per-route RBAC and throttling without GraphQL query-depth DoS risk, and reliable live updates on serverless platforms without stuck `Reconnecting` states.
 - **Trade-off**: Composite portals fetch independent resources in parallel via `Promise.all` rather than a single dynamic projection query.
+
+### G. Real-Browser Chrome SQA Audit & 3-Stage GitHub Actions CI/CD Pipeline
+- **3-Stage CI/CD (`.github/workflows/ci-cd.yml`)**: Stage 1 runs monorepo TypeScript checks, Next.js `15.5.31` (CVE-patched) builds, unit tests (`2/2`), and a zero-OpenAPI-in-UI policy gate; Stage 2 spins up PostgreSQL 17 to execute all 13 concurrency/clinical/billing/security E2E tests and boots built API (`PORT=4000`) & Web (`PORT=3000`) servers for the **108-check Full-Stack SQA suite** (`scripts/sqa-smoke.mjs`) with automatic log diagnostics on failure; Stage 3 verifies live Vercel production HSTS, backend Swagger (`200`), hidden frontend `/api/docs` (`404`), `/favicon.ico` (`200`), and all `108/108` live production checks.
+- **Chrome SQA Hardening**: Audited all 6 portals in real Chrome and resolved 9 defects—including Recharts bar chart rendering on `/admin` (explicit numeric mapping + `isAnimationActive={false}`), eliminating unauthenticated `401` (`/auth/refresh` session hint) and `404` (`/favicon.ico`) console noise, ~8× polling reduction, signed-in Home/Kiosk profile headers, non-wrapping kiosk tokens/buttons, clean diagnostic labels, and accessible form/ARIA attributes.
 
 ---
 
@@ -117,7 +123,7 @@ Rather than building a wide set of shallow CRUD features (such as pharmacy stock
 | Billing errors, partial payments & refunds | Row-locked ACID `Invoice` + append-only `PaymentTransaction` ledger + discount caps | E2E test verifying overpayment, discount cap & over-refund rejections |
 | Cross-branch duplicate registration | Global `MRN` registry with cross-branch phone lookup & duplicate rejection | E2E test returning `409 PATIENT_ALREADY_REGISTERED_GLOBALLY` with existing MRN |
 | Management & SLA visibility | Live SQL-aggregated Multi-Branch Analytics, Lab SLA overdue tracking & CSV export | E2E test validating branch scorecards & date-range filtering |
-| Privacy & web attack defense | RBAC, patient isolation, CSRF/XSS/SQLi/DoS/brute-force controls & strict CSP/HSTS | E2E Suite 10 verifying all 8 active attack vectors & security headers (13/13 E2E pass) |
+| Privacy & web attack defense | RBAC, patient isolation, CSRF/XSS/SQLi/DoS/brute-force controls, Next `15.5.31` & strict CSP/HSTS | E2E Suite 10 (`13/13` E2E) + `108/108` Live Production SQA + 3-Stage GitHub Actions CI/CD |
 
 ---
 
