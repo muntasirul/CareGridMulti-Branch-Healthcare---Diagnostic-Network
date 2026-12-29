@@ -149,14 +149,14 @@ export default function WaitingRoomKioskPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap lg:flex-nowrap shrink-0">
             {BRANCH_CODES.map((b) => {
               const active = b.code === branchCode;
               return (
                 <Link
                   key={b.code}
                   href={`/kiosk/${b.code}`}
-                  className={active ? 'cg-pill-chip-active' : 'cg-pill-chip'}
+                  className={`${active ? 'cg-pill-chip-active' : 'cg-pill-chip'} whitespace-nowrap shrink-0`}
                 >
                   <span className="font-mono mr-1.5">{b.code}</span>
                   <span>{b.label}</span>
@@ -245,16 +245,16 @@ export default function WaitingRoomKioskPage() {
                   {board.nextTokens.length === 0 ? (
                     <p className="text-xs text-ink-muted py-1">No additional waiting tokens.</p>
                   ) : (
-                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
                       {board.nextTokens.map((t: any) => (
                         <div
                           key={t.tokenLabel}
                           className="rounded-xl border border-line bg-canvas px-3 py-2.5 text-center"
                         >
-                          <p className="font-mono text-base font-bold text-clinical-800 tabular-nums">
+                          <p className="font-mono text-base font-bold text-clinical-800 tabular-nums whitespace-nowrap">
                             {t.tokenLabel}
                           </p>
-                          <p className="font-mono text-[11px] text-ink-muted mt-0.5">
+                          <p className="font-mono text-[11px] text-ink-muted mt-0.5 whitespace-nowrap">
                             ~{t.estimatedWaitMinutes}m
                           </p>
                         </div>

@@ -160,7 +160,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-1.5 font-medium transition-colors ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}
     </button>

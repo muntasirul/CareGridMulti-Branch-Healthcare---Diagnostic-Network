@@ -24,12 +24,8 @@ const SocketContext = createContext<SocketContextValue>({
   subscribe: () => () => {},
 });
 
-// Safe events that silently refresh live portal & kiosk state during serverless HTTP live-sync
-const POLL_REFRESH_EVENTS = new Set([
-  'queue.updated',
-  'notification.created',
-  'diagnostic.updated',
-]);
+// Emit a single lightweight refresh signal on serverless live-poll so pages never double-fetch
+const POLL_REFRESH_EVENTS = new Set(['queue.updated', 'notification.created']);
 
 function isServerlessHost(url: string): boolean {
   return /\.vercel\.app(?:\/|$)/i.test(url);
@@ -107,7 +103,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
           ? 'disconnected'
           : 'connected',
       );
-      pollTimer = setInterval(triggerPollSync, 8000);
+      pollTimer = setInterval(triggerPollSync, 20000);
       window.addEventListener('online', handleOnline);
       window.addEventListener('offline', handleOffline);
       window.addEventListener('focus', handleFocus);

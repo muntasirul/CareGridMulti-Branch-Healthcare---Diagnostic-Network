@@ -23,6 +23,7 @@ import {
 import {
   formatCurrency,
   formatDateTime,
+  formatTestTitle,
   formatTime,
   todayYMD,
 } from '@/lib/format';
@@ -63,16 +64,20 @@ export default function PatientPortalPage() {
   // Report viewer modal
   const [viewingOrder, setViewingOrder] = useState<any | null>(null);
 
+  useEffect(() => {
+    apiRequest<any[]>('/branches')
+      .then((br) => setBranches(br))
+      .catch(() => {});
+  }, []);
+
   const loadCoreData = useCallback(async () => {
     try {
-      const [br, apts, qs, diags, invs] = await Promise.all([
-        apiRequest<any[]>('/branches'),
+      const [apts, qs, diags, invs] = await Promise.all([
         apiRequest<any[]>('/appointments'),
         apiRequest<any[]>('/queue/my-status'),
         apiRequest<any[]>('/diagnostics/orders'),
         apiRequest<any[]>('/billing/invoices'),
       ]);
-      setBranches(br);
       setAppointments(apts);
       setMyQueues(qs);
       setOrders(diags);
@@ -401,7 +406,7 @@ export default function PatientPortalPage() {
                 ) : (
                   appointments.map((apt) => (
                     <tr key={apt.id} className="cg-table-row">
-                      <td className="px-5 py-4 font-mono text-xs font-semibold text-clinical-800">
+                      <td className="px-5 py-4 font-mono text-xs font-semibold text-clinical-800 whitespace-nowrap">
                         {apt.appointmentCode}
                       </td>
                       <td className="px-5 py-4">
@@ -455,6 +460,9 @@ export default function PatientPortalPage() {
             <div className="flex-1 relative">
               <Search className="h-4 w-4 text-clinical-600 absolute left-4 top-3" />
               <input
+                id="patient-doctor-search"
+                name="doctorSearch"
+                aria-label="Search doctor name or specialty"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search doctor name or specialty (e.g., Cardiology, Pediatrics)…"
@@ -462,6 +470,9 @@ export default function PatientPortalPage() {
               />
             </div>
             <select
+              id="patient-branch-filter"
+              name="branchFilter"
+              aria-label="Filter doctors by branch"
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
               className="cg-select-pill"
@@ -474,6 +485,9 @@ export default function PatientPortalPage() {
               ))}
             </select>
             <input
+              id="patient-slot-date"
+              name="slotDate"
+              aria-label="Select appointment date"
               type="date"
               value={slotDate}
               onChange={(e) => setSlotDate(e.target.value)}
@@ -707,8 +721,12 @@ export default function PatientPortalPage() {
             </div>
 
             <div>
-              <label className="cg-label">Reason for Visit (Optional)</label>
+              <label htmlFor="patient-visit-reason" className="cg-label">
+                Reason for Visit (Optional)
+              </label>
               <input
+                id="patient-visit-reason"
+                name="visitReason"
                 value={visitReason}
                 onChange={(e) => setVisitReason(e.target.value)}
                 placeholder="e.g. Follow-up blood pressure & lab review"
@@ -746,7 +764,7 @@ export default function PatientPortalPage() {
               <div key={item.id} className="border border-line rounded-xl overflow-hidden">
                 <div className="px-4 py-3 bg-canvas border-b border-line flex items-center justify-between">
                   <span className="text-xs font-semibold text-clinical-800">
-                    {item.test?.name} ({item.test?.code})
+                    {formatTestTitle(item.test?.name, item.test?.code)}
                   </span>
                   <span className="text-[11px] text-ink-muted">{item.test?.sampleType}</span>
                 </div>

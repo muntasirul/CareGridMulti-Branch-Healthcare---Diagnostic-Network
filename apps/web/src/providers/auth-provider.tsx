@@ -1,7 +1,13 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiRequest, setAccessToken } from '@/lib/api';
+import {
+  apiRequest,
+  hasSessionHint,
+  restoreSessionWithRefresh,
+  setAccessToken,
+  setSessionHint,
+} from '@/lib/api';
 
 export interface AuthUser {
   id: string;
@@ -64,13 +70,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const restoreSession = useCallback(async () => {
+    // Avoid firing unauthenticated 401 refresh requests for logged-out visitors
+    if (!hasSessionHint()) {
+      setAccessToken(null);
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
-      const data = await apiRequest<{ accessToken: string; user: AuthUser }>(
-        '/auth/refresh',
-        { method: 'POST', skipAuthRefresh: true },
-      );
-      setAccessToken(data.accessToken);
-      setUser(data.user);
+      const restored = await restoreSessionWithRefresh();
+      if (restored) {
+        setAccessToken(restored.accessToken);
+        setUser(restored.user);
+      } else {
+        setAccessToken(null);
+        setUser(null);
+      }
     } catch {
       setAccessToken(null);
       setUser(null);
@@ -90,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       skipAuthRefresh: true,
     });
     setAccessToken(data.accessToken);
+    setSessionHint(true);
     setUser(data.user);
     return data.user;
   }, []);
@@ -114,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         },
       );
       setAccessToken(data.accessToken);
+      setSessionHint(true);
       setUser(data.user);
       return data.user;
     },
@@ -127,6 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // ignore logout error
     }
     setAccessToken(null);
+    setSessionHint(false);
     setUser(null);
   }, []);
 

@@ -14,7 +14,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useSocketEvent } from '@/providers/socket-provider';
 import { useToast } from '@/providers/toast-provider';
 import { apiRequest } from '@/lib/api';
-import { formatCurrency, formatDateTime, todayYMD } from '@/lib/format';
+import { formatCurrency, formatDateTime, formatTestTitle, todayYMD } from '@/lib/format';
 import {
   Button,
   Modal,
@@ -67,19 +67,23 @@ export default function DoctorConsolePage() {
   );
   const [cascadeResult, setCascadeResult] = useState<any | null>(null);
 
+  useEffect(() => {
+    Promise.all([
+      apiRequest<any[]>('/diagnostics/catalog'),
+      apiRequest<any[]>(`/doctors?date=${todayYMD()}`),
+    ])
+      .then(([cat, docs]) => {
+        setCatalog(cat);
+        setDoctors(docs);
+        const resolvedDocId = user?.doctorProfile?.id || docs[0]?.id || '';
+        if (resolvedDocId) setSelectedDoctorId((prev) => prev || resolvedDocId);
+      })
+      .catch(() => {});
+  }, [user?.doctorProfile?.id]);
+
   const loadData = useCallback(async () => {
     try {
-      const [cat, docs] = await Promise.all([
-        apiRequest<any[]>('/diagnostics/catalog'),
-        apiRequest<any[]>(`/doctors?date=${todayYMD()}`),
-      ]);
-      setCatalog(cat);
-      setDoctors(docs);
-
-      const resolvedDocId =
-        user?.doctorProfile?.id || selectedDoctorId || docs[0]?.id || '';
-      if (!selectedDoctorId && resolvedDocId) setSelectedDoctorId(resolvedDocId);
-
+      const resolvedDocId = user?.doctorProfile?.id || selectedDoctorId || '';
       const qQuery = resolvedDocId ? `?doctorId=${resolvedDocId}` : '';
       const [qData, aptData] = await Promise.all([
         apiRequest<any[]>(`/queue/live${qQuery}`),
@@ -229,6 +233,9 @@ export default function DoctorConsolePage() {
           <>
             {user?.role === 'SUPER_ADMIN' && (
               <select
+                id="doctor-select"
+                name="doctorId"
+                aria-label="Select physician console"
                 value={activeDoctorId}
                 onChange={(e) => setSelectedDoctorId(e.target.value)}
                 className="cg-select-pill"
@@ -507,7 +514,7 @@ export default function DoctorConsolePage() {
                     />
                     <div>
                       <p className="font-semibold text-clinical-800">
-                        {t.name} <span className="font-mono text-ink-muted">({t.code})</span>
+                        {formatTestTitle(t.name, t.code)}
                       </p>
                       <p className="text-ink-muted">
                         {t.category} • {t.sampleType} • TAT {t.turnaroundHours}h
@@ -524,8 +531,12 @@ export default function DoctorConsolePage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="cg-label">Priority</label>
+              <label htmlFor="doc-order-priority" className="cg-label">
+                Priority
+              </label>
               <select
+                id="doc-order-priority"
+                name="priority"
                 value={orderPriority}
                 onChange={(e) => setOrderPriority(e.target.value as any)}
                 className="cg-input-sm w-full"
@@ -535,8 +546,12 @@ export default function DoctorConsolePage() {
               </select>
             </div>
             <div>
-              <label className="cg-label">Clinical Notes</label>
+              <label htmlFor="doc-clinical-notes" className="cg-label">
+                Clinical Notes
+              </label>
               <input
+                id="doc-clinical-notes"
+                name="clinicalNotes"
                 value={clinicalNotes}
                 onChange={(e) => setClinicalNotes(e.target.value)}
                 placeholder="Fasting required, suspected..."
@@ -580,8 +595,12 @@ export default function DoctorConsolePage() {
           )}
 
           <div>
-            <label className="cg-label">Override Type</label>
+            <label htmlFor="override-type" className="cg-label">
+              Override Type
+            </label>
             <select
+              id="override-type"
+              name="overrideType"
               value={overrideType}
               onChange={(e) => setOverrideType(e.target.value as any)}
               className="cg-select w-full"
@@ -597,8 +616,12 @@ export default function DoctorConsolePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="cg-label">Start Time</label>
+              <label htmlFor="override-start" className="cg-label">
+                Start Time
+              </label>
               <input
+                id="override-start"
+                name="overrideStart"
                 type="datetime-local"
                 required
                 value={overrideStart}
@@ -607,8 +630,12 @@ export default function DoctorConsolePage() {
               />
             </div>
             <div>
-              <label className="cg-label">End Time</label>
+              <label htmlFor="override-end" className="cg-label">
+                End Time
+              </label>
               <input
+                id="override-end"
+                name="overrideEnd"
                 type="datetime-local"
                 required
                 value={overrideEnd}
@@ -620,8 +647,12 @@ export default function DoctorConsolePage() {
 
           {overrideType === 'DELAYED' && (
             <div>
-              <label className="cg-label">Delay (Minutes)</label>
+              <label htmlFor="override-delay" className="cg-label">
+                Delay (Minutes)
+              </label>
               <input
+                id="override-delay"
+                name="delayMinutes"
                 type="number"
                 min={5}
                 max={240}
@@ -633,8 +664,12 @@ export default function DoctorConsolePage() {
           )}
 
           <div>
-            <label className="cg-label">Mandatory Clinical / Operational Reason</label>
+            <label htmlFor="override-reason" className="cg-label">
+              Mandatory Clinical / Operational Reason
+            </label>
             <textarea
+              id="override-reason"
+              name="overrideReason"
               required
               minLength={5}
               rows={2}
@@ -668,10 +703,12 @@ export default function DoctorConsolePage() {
       >
         <form onSubmit={submitClinicalNotes} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-ink-secondary mb-1">
+            <label htmlFor="doc-summary-notes" className="block text-xs font-semibold text-ink-secondary mb-1">
               Diagnosis, Prescription &amp; Care Instructions
             </label>
             <textarea
+              id="doc-summary-notes"
+              name="clinicalSummary"
               required
               minLength={5}
               rows={4}
@@ -682,10 +719,12 @@ export default function DoctorConsolePage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-ink-secondary mb-1">
+            <label htmlFor="doc-followup-date" className="block text-xs font-semibold text-ink-secondary mb-1">
               Recommended Follow-Up Date (Optional)
             </label>
             <input
+              id="doc-followup-date"
+              name="followUpDate"
               type="date"
               value={followUpDate}
               onChange={(e) => setFollowUpDate(e.target.value)}

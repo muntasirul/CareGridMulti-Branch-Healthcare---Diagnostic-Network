@@ -255,11 +255,14 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                <label htmlFor="login-email" className="block text-xs font-semibold text-ink-secondary mb-1.5">
                   Email Address
                 </label>
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -269,11 +272,14 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                <label htmlFor="login-password" className="block text-xs font-semibold text-ink-secondary mb-1.5">
                   Password
                 </label>
                 <input
+                  id="login-password"
+                  name="password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -301,10 +307,13 @@ export default function LoginPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                  <label htmlFor="reg-full-name" className="block text-xs font-semibold text-ink-secondary mb-1">
                     Full Name
                   </label>
                   <input
+                    id="reg-full-name"
+                    name="fullName"
+                    autoComplete="name"
                     required
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
@@ -313,10 +322,13 @@ export default function LoginPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                  <label htmlFor="reg-phone" className="block text-xs font-semibold text-ink-secondary mb-1">
                     Mobile Phone
                   </label>
                   <input
+                    id="reg-phone"
+                    name="phone"
+                    autoComplete="tel"
                     required
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
@@ -328,11 +340,14 @@ export default function LoginPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                  <label htmlFor="reg-email" className="block text-xs font-semibold text-ink-secondary mb-1">
                     Email Address
                   </label>
                   <input
+                    id="reg-email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
@@ -340,11 +355,14 @@ export default function LoginPage() {
                   />
                 </div>
                 <div>
-                  <label className="cg-label">
+                  <label htmlFor="reg-password" className="cg-label">
                     Password (8+ chars, Aa1@)
                   </label>
                   <input
+                    id="reg-password"
+                    name="newPassword"
                     type="password"
+                    autoComplete="new-password"
                     minLength={8}
                     maxLength={128}
                     required
@@ -358,11 +376,14 @@ export default function LoginPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                  <label htmlFor="reg-dob" className="block text-xs font-semibold text-ink-secondary mb-1">
                     Date of Birth
                   </label>
                   <input
+                    id="reg-dob"
+                    name="dateOfBirth"
                     type="date"
+                    autoComplete="bday"
                     required
                     value={regDob}
                     onChange={(e) => setRegDob(e.target.value)}
@@ -370,10 +391,12 @@ export default function LoginPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                  <label htmlFor="reg-gender" className="block text-xs font-semibold text-ink-secondary mb-1">
                     Gender
                   </label>
                   <select
+                    id="reg-gender"
+                    name="gender"
                     value={regGender}
                     onChange={(e) => setRegGender(e.target.value)}
                     className="w-full rounded-xl border border-line-strong px-3 py-2 text-xs bg-white"
@@ -384,10 +407,12 @@ export default function LoginPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                  <label htmlFor="reg-blood" className="block text-xs font-semibold text-ink-secondary mb-1">
                     Blood Group
                   </label>
                   <select
+                    id="reg-blood"
+                    name="bloodGroup"
                     value={regBlood}
                     onChange={(e) => setRegBlood(e.target.value)}
                     className="w-full rounded-xl border border-line-strong px-3 py-2 text-xs bg-white"

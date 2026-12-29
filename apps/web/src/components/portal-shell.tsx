@@ -287,6 +287,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setNotifOpen(false)}
+                aria-label="Close alerts panel"
                 className="p-1.5 rounded-full text-ink-muted hover:text-ink hover:bg-white"
               >
                 <X className="h-4 w-4" />

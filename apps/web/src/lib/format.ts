@@ -78,3 +78,13 @@ export function formatRoleLabel(role: string): string {
   };
   return map[role] || role;
 }
+
+export function formatTestTitle(name?: string | null, code?: string | null): string {
+  const cleanName = (name || '').trim();
+  const cleanCode = (code || '').trim();
+  if (!cleanCode) return cleanName;
+  if (cleanName.toLowerCase().includes(`(${cleanCode.toLowerCase()})`)) {
+    return cleanName;
+  }
+  return `${cleanName} (${cleanCode})`;
+}

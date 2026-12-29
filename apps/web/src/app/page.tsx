@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { CareGridLogo } from '@/components/brand-mark';
 import { HomeClinicalSearch } from '@/components/home-clinical-search';
-import { HomeHeaderActions } from '@/components/home-header-actions';
+import { HomeHeaderActions, PortalCtaLink } from '@/components/home-header-actions';
 
 const CAMPUSES = [
   {
@@ -98,13 +98,10 @@ export default function HomePage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-full bg-white text-clinical-800 hover:bg-blue-50 font-semibold text-sm px-7 py-3.5 transition-colors shadow-sm"
-              >
+              <PortalCtaLink className="inline-flex items-center gap-2 rounded-full bg-white text-clinical-800 hover:bg-blue-50 font-semibold text-sm px-7 py-3.5 transition-colors shadow-sm">
                 <Calendar className="h-4 w-4 text-clinical-600" />
                 Request an appointment
-              </Link>
+              </PortalCtaLink>
               <Link
                 href="/kiosk/DHK-01"
                 className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-white/10 hover:bg-white/20 text-white font-medium text-sm px-6 py-3.5 transition-colors"
@@ -190,13 +187,10 @@ export default function HomePage() {
             </div>
 
             <div className="pt-2">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-clinical-600 text-clinical-600 hover:bg-clinical-600 hover:text-white font-semibold text-sm px-6 py-2.5 transition-colors"
-              >
+              <PortalCtaLink className="inline-flex items-center gap-2 rounded-full border-2 border-clinical-600 text-clinical-600 hover:bg-clinical-600 hover:text-white font-semibold text-sm px-6 py-2.5 transition-colors">
                 Explore all 6 clinical &amp; patient roles
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </PortalCtaLink>
             </div>
           </div>
         </div>
@@ -215,13 +209,10 @@ export default function HomePage() {
                 diagnostic PDFs travel with you automatically.
               </p>
             </div>
-            <Link
-              href="/login"
-              className="text-sm font-semibold text-clinical-600 hover:underline inline-flex items-center gap-1"
-            >
-              Sign in to Patient Portal
+            <PortalCtaLink className="text-sm font-semibold text-clinical-600 hover:underline inline-flex items-center gap-1">
+              Open Patient Portal
               <ArrowRight className="h-4 w-4" />
-            </Link>
+            </PortalCtaLink>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -254,13 +245,10 @@ export default function HomePage() {
                 </div>
 
                 <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
-                  <Link
-                    href="/login"
-                    className="text-xs font-semibold text-clinical-600 hover:underline inline-flex items-center gap-1"
-                  >
+                  <PortalCtaLink className="text-xs font-semibold text-clinical-600 hover:underline inline-flex items-center gap-1">
                     Book visit
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  </PortalCtaLink>
                   <Link
                     href={`/kiosk/${c.code}`}
                     className="text-xs font-medium text-clinical-800 hover:text-clinical-600 inline-flex items-center gap-1"

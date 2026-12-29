@@ -157,6 +157,9 @@ export default function BillingLedgerPage() {
           )}
         </div>
         <input
+          id="billing-search-input"
+          name="billingSearch"
+          aria-label="Search invoice number, patient name, or MRN"
           value={searchQ}
           onChange={(e) => setSearchQ(e.target.value)}
           placeholder="Search invoice #, patient name, MRN…"
@@ -309,7 +312,7 @@ export default function BillingLedgerPage() {
                               {tx.method} • {tx.recordedBy?.fullName} • {formatDateTime(tx.createdAt)}
                             </p>
                           </div>
-                          <span className="font-mono font-semibold text-clinical-800 tabular-nums">
+                          <span className="font-mono font-semibold text-clinical-800 tabular-nums shrink-0 whitespace-nowrap ml-2">
                             {tx.type === 'REFUND' ? '-' : '+'}
                             {formatCurrency(tx.amount)}
                           </span>
@@ -338,8 +341,12 @@ export default function BillingLedgerPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="cg-label">Amount (BDT)</label>
+              <label htmlFor="pay-amount" className="cg-label">
+                Amount (BDT)
+              </label>
               <input
+                id="pay-amount"
+                name="payAmount"
                 type="number"
                 step="0.01"
                 min={1}
@@ -351,8 +358,12 @@ export default function BillingLedgerPage() {
               />
             </div>
             <div>
-              <label className="cg-label">Method</label>
+              <label htmlFor="pay-method" className="cg-label">
+                Method
+              </label>
               <select
+                id="pay-method"
+                name="payMethod"
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value)}
                 className="cg-select w-full"
@@ -366,16 +377,24 @@ export default function BillingLedgerPage() {
             </div>
           </div>
           <div>
-            <label className="cg-label">POS / Transaction Reference (Optional)</label>
+            <label htmlFor="pay-ref" className="cg-label">
+              POS / Transaction Reference (Optional)
+            </label>
             <input
+              id="pay-ref"
+              name="payRef"
               value={payRef}
               onChange={(e) => setPayRef(e.target.value)}
               className="cg-input-sm w-full font-mono"
             />
           </div>
           <div>
-            <label className="cg-label">Note (Optional)</label>
+            <label htmlFor="pay-reason" className="cg-label">
+              Note (Optional)
+            </label>
             <input
+              id="pay-reason"
+              name="payReason"
               value={payReason}
               onChange={(e) => setPayReason(e.target.value)}
               placeholder="e.g. Partial settlement prior to report collection"
@@ -400,8 +419,12 @@ export default function BillingLedgerPage() {
       >
         <form onSubmit={submitDiscount} className="space-y-4">
           <div>
-            <label className="cg-label">Discount Amount (BDT)</label>
+            <label htmlFor="discount-amount" className="cg-label">
+              Discount Amount (BDT)
+            </label>
             <input
+              id="discount-amount"
+              name="discountAmount"
               type="number"
               min={0}
               max={Number(discountInvoice?.subtotal || 0)}
@@ -412,8 +435,12 @@ export default function BillingLedgerPage() {
             />
           </div>
           <div>
-            <label className="cg-label">Mandatory Discount Justification</label>
+            <label htmlFor="discount-reason" className="cg-label">
+              Mandatory Discount Justification
+            </label>
             <input
+              id="discount-reason"
+              name="discountReason"
               required
               minLength={5}
               value={discountReason}
@@ -441,8 +468,12 @@ export default function BillingLedgerPage() {
         <form onSubmit={submitRefund} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="cg-label">Refund Amount (BDT)</label>
+              <label htmlFor="refund-amount" className="cg-label">
+                Refund Amount (BDT)
+              </label>
               <input
+                id="refund-amount"
+                name="refundAmount"
                 type="number"
                 min={1}
                 required
@@ -452,8 +483,12 @@ export default function BillingLedgerPage() {
               />
             </div>
             <div>
-              <label className="cg-label">Method</label>
+              <label htmlFor="refund-method" className="cg-label">
+                Method
+              </label>
               <select
+                id="refund-method"
+                name="refundMethod"
                 value={refundMethod}
                 onChange={(e) => setRefundMethod(e.target.value)}
                 className="cg-select w-full"
@@ -466,8 +501,12 @@ export default function BillingLedgerPage() {
             </div>
           </div>
           <div>
-            <label className="cg-label">Mandatory Refund Reason</label>
+            <label htmlFor="refund-reason" className="cg-label">
+              Mandatory Refund Reason
+            </label>
             <input
+              id="refund-reason"
+              name="refundReason"
               required
               minLength={5}
               value={refundReason}

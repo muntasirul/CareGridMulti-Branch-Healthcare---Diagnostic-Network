@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, FlaskConical, MapPin, Search, Stethoscope } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
-import { formatCurrency, todayYMD } from '@/lib/format';
+import { formatCurrency, getDefaultRouteForRole, todayYMD } from '@/lib/format';
+import { useAuth } from '@/providers/auth-provider';
 
 const SPECIALTY_CHIPS = [
   'All Specialties',
@@ -17,6 +18,8 @@ const SPECIALTY_CHIPS = [
 ];
 
 export function HomeClinicalSearch() {
+  const { user } = useAuth();
+  const portalHref = user ? getDefaultRouteForRole(user.role) : '/login';
   const [query, setQuery] = useState('');
   const [activeSpecialty, setActiveSpecialty] = useState('All Specialties');
   const [doctors, setDoctors] = useState<any[]>([]);
@@ -85,6 +88,9 @@ export function HomeClinicalSearch() {
           <div className="relative">
             <Search className="h-5 w-5 text-clinical-600 absolute left-4 top-3.5" />
             <input
+              id="home-clinical-search"
+              name="clinicalSearch"
+              aria-label="Search doctors, specialties, or diagnostic tests"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -154,7 +160,7 @@ export function HomeClinicalSearch() {
                       {formatCurrency(doc.consultationFee)}
                     </span>
                     <Link
-                      href="/login"
+                      href={portalHref}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-clinical-600 hover:text-clinical-700 hover:underline"
                     >
                       Request slot
@@ -207,7 +213,7 @@ export function HomeClinicalSearch() {
 
           <div className="pt-2">
             <Link
-              href="/login"
+              href={portalHref}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-clinical-600 hover:text-clinical-700 hover:underline"
             >
               Access verified lab reports in Patient Portal

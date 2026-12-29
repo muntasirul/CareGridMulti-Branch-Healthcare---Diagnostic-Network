@@ -15,7 +15,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useSocketEvent } from '@/providers/socket-provider';
 import { useToast } from '@/providers/toast-provider';
 import { apiRequest, ApiClientError, downloadProtectedPdf } from '@/lib/api';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatTestTitle } from '@/lib/format';
 import {
   Button,
   Modal,
@@ -236,10 +236,13 @@ export default function DiagnosticsWorkbenchPage() {
           ))}
         </div>
         <input
+          id="lab-search-input"
+          name="labSearch"
+          aria-label="Search order code, accession number, or MRN"
           value={searchQ}
           onChange={(e) => setSearchQ(e.target.value)}
           placeholder="Search order code, accession, MRN…"
-          className="rounded-full border border-line-strong px-4 py-2 text-xs bg-white w-full lg:w-64 focus:border-clinical-600 focus:outline-none"
+          className="rounded-full border border-line-strong px-4 py-2 text-xs bg-white w-full lg:w-72 focus:border-clinical-600 focus:outline-none"
         />
       </Panel>
 
@@ -267,9 +270,9 @@ export default function DiagnosticsWorkbenchPage() {
               ) : (
                 orders.map((ord) => (
                   <tr key={ord.id} className="cg-table-row align-top">
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono font-semibold text-clinical-800">
+                        <span className="font-mono font-semibold text-clinical-800 whitespace-nowrap">
                           {ord.orderCode}
                         </span>
                         {ord.priority === 'URGENT' && <StatusBadge status="URGENT" />}
@@ -279,24 +282,26 @@ export default function DiagnosticsWorkbenchPage() {
                           </span>
                         )}
                       </div>
-                      <p className="font-mono text-[11px] text-clinical-600 mt-0.5">
+                      <p className="font-mono text-[11px] text-clinical-600 mt-0.5 whitespace-nowrap">
                         {ord.accessionNumber || 'Pending specimen'}
                       </p>
                       <p className="text-[11px] text-ink-muted mt-0.5">{ord.branch?.code}</p>
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       <p className="font-semibold text-clinical-800 text-sm">
                         {ord.patient?.fullName}
                       </p>
-                      <p className="font-mono text-[11px] text-ink-muted">{ord.patient?.mrn}</p>
+                      <p className="font-mono text-[11px] text-ink-muted whitespace-nowrap">
+                        {ord.patient?.mrn}
+                      </p>
                     </td>
 
                     <td className="px-5 py-4 space-y-1.5">
                       {ord.items?.map((it: any) => (
                         <div key={it.id}>
                           <span className="font-semibold text-clinical-800">
-                            {it.test?.name} ({it.test?.code})
+                            {formatTestTitle(it.test?.name, it.test?.code)}
                           </span>
                           {it.results?.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1">
@@ -434,7 +439,7 @@ export default function DiagnosticsWorkbenchPage() {
                 <div key={item.id} className="border border-line rounded-xl overflow-hidden">
                   <div className="px-4 py-3 bg-canvas border-b border-line flex items-center justify-between">
                     <span className="text-xs font-semibold text-clinical-800">
-                      {item.test?.name} ({item.test?.code})
+                      {formatTestTitle(item.test?.name, item.test?.code)}
                     </span>
                     <span className="text-[11px] text-ink-muted">{item.test?.sampleType}</span>
                   </div>
@@ -445,13 +450,20 @@ export default function DiagnosticsWorkbenchPage() {
                         className="grid grid-cols-12 items-center gap-3 text-xs"
                       >
                         <div className="col-span-5">
-                          <p className="font-medium text-clinical-800">{tpl.label}</p>
+                          <label
+                            htmlFor={`analyte-${item.id}-${tpl.key}`}
+                            className="font-medium text-clinical-800 block"
+                          >
+                            {tpl.label}
+                          </label>
                           <p className="font-mono text-[10px] text-ink-muted">
                             Ref: {tpl.referenceText}
                           </p>
                         </div>
                         <div className="col-span-4">
                           <input
+                            id={`analyte-${item.id}-${tpl.key}`}
+                            name={`analyte-${tpl.key}`}
                             value={draftValues[item.id]?.[tpl.key] ?? ''}
                             onChange={(e) =>
                               setDraftValues((prev) => ({
@@ -470,8 +482,12 @@ export default function DiagnosticsWorkbenchPage() {
                       </div>
                     ))}
                     <div className="pt-2">
-                      <label className="cg-label">Technician Bench Note</label>
+                      <label htmlFor={`bench-note-${item.id}`} className="cg-label">
+                        Technician Bench Note
+                      </label>
                       <input
+                        id={`bench-note-${item.id}`}
+                        name={`benchNote-${item.id}`}
                         value={draftNotes[item.id] || ''}
                         onChange={(e) =>
                           setDraftNotes((prev) => ({ ...prev, [item.id]: e.target.value }))
@@ -543,8 +559,12 @@ export default function DiagnosticsWorkbenchPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-line">
               <div className="space-y-2.5">
-                <label className="cg-label">Approval Sign-off Note (Optional)</label>
+                <label htmlFor="path-approval-note" className="cg-label">
+                  Approval Sign-off Note (Optional)
+                </label>
                 <input
+                  id="path-approval-note"
+                  name="approvalNotes"
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
                   placeholder="Values clinically consistent; released."
@@ -566,10 +586,15 @@ export default function DiagnosticsWorkbenchPage() {
               </div>
 
               <div className="space-y-2.5">
-                <label className="block text-xs font-semibold text-[#B42318] mb-1.5">
+                <label
+                  htmlFor="path-reject-reason"
+                  className="block text-xs font-semibold text-[#B42318] mb-1.5"
+                >
                   Reject for Retest Reason (Min 5 chars)
                 </label>
                 <input
+                  id="path-reject-reason"
+                  name="rejectReason"
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="e.g. Suspected lipemic interference, repeat run"

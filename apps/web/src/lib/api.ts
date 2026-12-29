@@ -27,7 +27,31 @@ export class ApiClientError extends Error {
 }
 
 let inMemoryAccessToken: string | null = null;
-let refreshPromise: Promise<string | null> | null = null;
+let refreshPromise: Promise<{ accessToken: string; user: any } | null> | null = null;
+
+const SESSION_HINT_KEY = 'caregrid_session_active';
+
+export function hasSessionHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setSessionHint(active: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (active) {
+      window.localStorage.setItem(SESSION_HINT_KEY, '1');
+    } else {
+      window.localStorage.removeItem(SESSION_HINT_KEY);
+    }
+  } catch {
+    // ignore storage restriction
+  }
+}
 
 export function setAccessToken(token: string | null) {
   inMemoryAccessToken = token;
@@ -45,7 +69,10 @@ export function generateIdempotencyKey(prefix = 'cg'): string {
   return `${prefix}-${rand}`;
 }
 
-async function tryRefreshAccessToken(): Promise<string | null> {
+export async function restoreSessionWithRefresh(): Promise<{
+  accessToken: string;
+  user: any;
+} | null> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
@@ -55,11 +82,16 @@ async function tryRefreshAccessToken(): Promise<string | null> {
         });
         if (!res.ok) {
           inMemoryAccessToken = null;
+          setSessionHint(false);
           return null;
         }
         const data = await res.json();
         inMemoryAccessToken = data.accessToken || null;
-        return inMemoryAccessToken;
+        if (inMemoryAccessToken) {
+          setSessionHint(true);
+          return { accessToken: inMemoryAccessToken, user: data.user };
+        }
+        return null;
       } catch {
         return null;
       } finally {
@@ -68,6 +100,11 @@ async function tryRefreshAccessToken(): Promise<string | null> {
     })();
   }
   return refreshPromise;
+}
+
+async function tryRefreshAccessToken(): Promise<string | null> {
+  const restored = await restoreSessionWithRefresh();
+  return restored?.accessToken || null;
 }
 
 export async function apiRequest<T = any>(

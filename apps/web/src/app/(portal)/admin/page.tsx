@@ -180,6 +180,9 @@ export default function AdminExecutivePage() {
         actions={
           <>
             <select
+              id="admin-range-filter"
+              name="range"
+              aria-label="Analytics date range"
               value={range}
               onChange={(e) => setRange(e.target.value as any)}
               className="rounded-full border border-line-strong bg-white px-3.5 py-2 text-xs font-medium"
@@ -190,6 +193,9 @@ export default function AdminExecutivePage() {
               <option value="today">Today</option>
             </select>
             <select
+              id="admin-branch-filter"
+              name="branchId"
+              aria-label="Filter by campus branch"
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
               className="rounded-full border border-line-strong bg-white px-3.5 py-2 text-xs font-medium"
@@ -290,9 +296,18 @@ export default function AdminExecutivePage() {
               <p className="text-xs text-ink-muted mb-5">
                 Live SQL aggregation of net billed charges, net cash/card collections, and unpaid receivables.
               </p>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={overview.branchBreakdown}>
+              <div className="h-[270px] w-full">
+                <ResponsiveContainer width="100%" height={270}>
+                  <BarChart
+                    data={(overview.branchBreakdown || []).map((b: any) => ({
+                      branchCode: b.branchCode,
+                      netBilled: Number(b.netBilled || 0),
+                      netCollected: Number(b.netCollected || 0),
+                      outstandingReceivables: Number(b.outstandingReceivables || 0),
+                    }))}
+                    barGap={6}
+                    margin={{ top: 8, right: 12, left: 4, bottom: 4 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis dataKey="branchCode" tick={{ fontSize: 12, fill: '#012D61' }} />
                     <YAxis tick={{ fontSize: 11, fill: '#5B6775' }} />
@@ -305,13 +320,29 @@ export default function AdminExecutivePage() {
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey="netBilled" name="Net Billed" fill="#0057B8" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="netCollected" name="Net Collected" fill="#1B7F55" radius={[6, 6, 0, 0]} />
+                    <Bar
+                      dataKey="netBilled"
+                      name="Net Billed"
+                      fill="#0057B8"
+                      radius={[6, 6, 0, 0]}
+                      maxBarSize={36}
+                      isAnimationActive={false}
+                    />
+                    <Bar
+                      dataKey="netCollected"
+                      name="Net Collected"
+                      fill="#1B7F55"
+                      radius={[6, 6, 0, 0]}
+                      maxBarSize={36}
+                      isAnimationActive={false}
+                    />
                     <Bar
                       dataKey="outstandingReceivables"
                       name="Receivables"
                       fill="#D97706"
                       radius={[6, 6, 0, 0]}
+                      maxBarSize={36}
+                      isAnimationActive={false}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -399,13 +430,13 @@ export default function AdminExecutivePage() {
                       <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#1B7F55]">
                         {b.labPublished}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono tabular-nums">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap">
                         {formatCurrency(b.netBilled)}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#1B7F55] font-semibold">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#1B7F55] font-semibold whitespace-nowrap">
                         {formatCurrency(b.netCollected)}
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#8A5A00]">
+                      <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#8A5A00] whitespace-nowrap">
                         {formatCurrency(b.outstandingReceivables)}
                       </td>
                     </tr>
@@ -426,6 +457,9 @@ export default function AdminExecutivePage() {
               Before/After JSON state.
             </p>
             <input
+              id="admin-audit-search"
+              name="auditSearch"
+              aria-label="Filter audit logs by actor, action, or reason"
               value={auditSearch}
               onChange={(e) => setAuditSearch(e.target.value)}
               placeholder="Filter actor, action, reason…"

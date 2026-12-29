@@ -22,6 +22,22 @@ function getInitials(name: string): string {
     .join('');
 }
 
+export function PortalCtaLink({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const { user } = useAuth();
+  const href = user ? getDefaultRouteForRole(user.role) : '/login';
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 export function HomeHeaderActions() {
   const { user, loading, logout } = useAuth();
   const router = useRouter();

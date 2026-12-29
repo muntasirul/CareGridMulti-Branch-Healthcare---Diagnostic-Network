@@ -344,6 +344,9 @@ export default function ReceptionDeskPage() {
         actions={
           <>
             <select
+              id="reception-branch-select"
+              name="branchId"
+              aria-label="Filter reception queues by branch"
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
               className="cg-select-pill"
@@ -590,6 +593,9 @@ export default function ReceptionDeskPage() {
               <div className="relative">
                 <Search className="h-4 w-4 text-clinical-600 absolute left-3.5 top-2.5" />
                 <input
+                  id="reception-patient-search"
+                  name="patientQuery"
+                  aria-label="Lookup patient by MRN, phone, NID, or name"
                   value={patientQuery}
                   onChange={(e) => setPatientQuery(e.target.value)}
                   placeholder="Lookup by MRN, mobile phone, NID, or name across all branches…"
@@ -666,8 +672,12 @@ export default function ReceptionDeskPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="cg-label">Full Name</label>
+              <label htmlFor="rec-reg-name" className="cg-label">
+                Full Name
+              </label>
               <input
+                id="rec-reg-name"
+                name="fullName"
                 required
                 value={regForm.fullName}
                 onChange={(e) => setRegForm({ ...regForm, fullName: e.target.value })}
@@ -675,8 +685,12 @@ export default function ReceptionDeskPage() {
               />
             </div>
             <div>
-              <label className="cg-label">Mobile Phone (Global Unique Key)</label>
+              <label htmlFor="rec-reg-phone" className="cg-label">
+                Mobile Phone (Global Unique Key)
+              </label>
               <input
+                id="rec-reg-phone"
+                name="phone"
                 required
                 value={regForm.phone}
                 onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
@@ -688,8 +702,12 @@ export default function ReceptionDeskPage() {
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="cg-label">DOB</label>
+              <label htmlFor="rec-reg-dob" className="cg-label">
+                DOB
+              </label>
               <input
+                id="rec-reg-dob"
+                name="dateOfBirth"
                 type="date"
                 required
                 value={regForm.dateOfBirth}
@@ -698,8 +716,12 @@ export default function ReceptionDeskPage() {
               />
             </div>
             <div>
-              <label className="cg-label">Gender</label>
+              <label htmlFor="rec-reg-gender" className="cg-label">
+                Gender
+              </label>
               <select
+                id="rec-reg-gender"
+                name="gender"
                 value={regForm.gender}
                 onChange={(e) => setRegForm({ ...regForm, gender: e.target.value })}
                 className="cg-input-sm w-full"
@@ -710,8 +732,12 @@ export default function ReceptionDeskPage() {
               </select>
             </div>
             <div>
-              <label className="cg-label">Blood</label>
+              <label htmlFor="rec-reg-blood" className="cg-label">
+                Blood
+              </label>
               <input
+                id="rec-reg-blood"
+                name="bloodGroup"
                 value={regForm.bloodGroup}
                 onChange={(e) => setRegForm({ ...regForm, bloodGroup: e.target.value })}
                 className="cg-input-sm w-full"
@@ -721,8 +747,12 @@ export default function ReceptionDeskPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="cg-label">Email (Optional)</label>
+              <label htmlFor="rec-reg-email" className="cg-label">
+                Email (Optional)
+              </label>
               <input
+                id="rec-reg-email"
+                name="email"
                 type="email"
                 value={regForm.email}
                 onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
@@ -730,8 +760,12 @@ export default function ReceptionDeskPage() {
               />
             </div>
             <div>
-              <label className="cg-label">Address</label>
+              <label htmlFor="rec-reg-address" className="cg-label">
+                Address
+              </label>
               <input
+                id="rec-reg-address"
+                name="address"
                 value={regForm.address}
                 onChange={(e) => setRegForm({ ...regForm, address: e.target.value })}
                 className="cg-input"
@@ -761,8 +795,12 @@ export default function ReceptionDeskPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="cg-label">Assign Doctor</label>
+            <label htmlFor="walkin-doctor-select" className="cg-label">
+              Assign Doctor
+            </label>
             <select
+              id="walkin-doctor-select"
+              name="walkInDoctorId"
               value={walkInDoctorId}
               onChange={(e) => setWalkInDoctorId(e.target.value)}
               className="cg-select w-full"
@@ -797,8 +835,12 @@ export default function ReceptionDeskPage() {
         <form onSubmit={submitPatientEdit} className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Full Name</label>
+              <label htmlFor="edit-patient-name" className="block text-xs font-semibold text-ink-secondary mb-1">
+                Full Name
+              </label>
               <input
+                id="edit-patient-name"
+                name="fullName"
                 required
                 value={editForm.fullName}
                 onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
@@ -806,8 +848,12 @@ export default function ReceptionDeskPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Phone</label>
+              <label htmlFor="edit-patient-phone" className="block text-xs font-semibold text-ink-secondary mb-1">
+                Phone
+              </label>
               <input
+                id="edit-patient-phone"
+                name="phone"
                 required
                 value={editForm.phone}
                 onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
@@ -816,8 +862,12 @@ export default function ReceptionDeskPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-ink-secondary mb-1">Address</label>
+            <label htmlFor="edit-patient-address" className="block text-xs font-semibold text-ink-secondary mb-1">
+              Address
+            </label>
             <input
+              id="edit-patient-address"
+              name="address"
               value={editForm.address}
               onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
               className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm"
@@ -825,18 +875,24 @@ export default function ReceptionDeskPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Allergies</label>
+              <label htmlFor="edit-patient-allergies" className="block text-xs font-semibold text-ink-secondary mb-1">
+                Allergies
+              </label>
               <input
+                id="edit-patient-allergies"
+                name="allergies"
                 value={editForm.allergies}
                 onChange={(e) => setEditForm({ ...editForm, allergies: e.target.value })}
                 className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">
+              <label htmlFor="edit-patient-chronic" className="block text-xs font-semibold text-ink-secondary mb-1">
                 Chronic Conditions
               </label>
               <input
+                id="edit-patient-chronic"
+                name="chronicConditions"
                 value={editForm.chronicConditions}
                 onChange={(e) => setEditForm({ ...editForm, chronicConditions: e.target.value })}
                 className="w-full rounded-xl border border-line-strong px-3 py-2 text-sm"
@@ -844,10 +900,12 @@ export default function ReceptionDeskPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-ink-secondary mb-1">
+            <label htmlFor="edit-patient-reason" className="block text-xs font-semibold text-ink-secondary mb-1">
               Audit Reason for Change
             </label>
             <input
+              id="edit-patient-reason"
+              name="reason"
               required
               value={editForm.reason}
               onChange={(e) => setEditForm({ ...editForm, reason: e.target.value })}
